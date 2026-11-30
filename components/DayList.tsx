@@ -1,0 +1,87 @@
+"use client";
+
+import Link from "next/link";
+import { groupSessions, type Session } from "@/lib/sessions";
+import { useStore } from "@/lib/store";
+import { eventHref, sameDay, timeFmt } from "@/lib/ui";
+
+/** Une journée en liste chronologique : rendez-vous et sessions de travail. */
+export default function DayList({ day }: { day: Date }) {
+  const { state } = useStore();
+  const sessions = groupSessions(
+    state.blocks.filter((b) => sameDay(new Date(b.starts_at), day)),
+    state.tasks,
+    state.assignments,
+  );
+  const items = [
+    ...state.courses
+      .filter((e) => sameDay(new Date(e.starts_at), day))
+      .map((event) => ({ starts_at: event.starts_at, ends_at: event.ends_at, event, session: undefined })),
+    ...sessions.map((session) => ({ starts_at: session.starts_at, ends_at: session.ends_at, event: undefined, session })),
+  ].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+
+  if (items.length === 0) return <p className="border-t border-sable py-10 text-center text-doux">Rien de prévu.</p>;
+
+  return (
+    <ol className="border-t border-sable">
+      {items.map(({ starts_at, ends_at, event, session }) => (
+        <li key={event?.id ?? session!.id} className="flex gap-4 border-b border-sable py-4">
+          <p className="w-12 shrink-0 text-sm leading-6 tabular-nums">
+            <span className="block font-semibold">{timeFmt.format(new Date(starts_at))}</span>
+            <span className="block text-doux">{timeFmt.format(new Date(ends_at))}</span>
+          </p>
+          {event ? (
+            <Link
+              href={eventHref(event)}
+              className="min-w-0 flex-1 rounded-lg border-2 border-bordeaux px-3 py-2"
+              title="Modifier"
+            >
+              <span className="block break-words">{event.title}</span>
+              {event.location && <span className="block truncate text-sm text-doux">{event.location}</span>}
+            </Link>
+          ) : (
+            <SessionItem session={session!} />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function SessionItem({ session: s }: { session: Session }) {
+  const done = s.status === "done";
+  return (
+    <div className={`min-w-0 flex-1 border-l-4 pl-3 ${done ? "border-rose" : "border-brique"}`}>
+      <Link href={`/taches/${s.assignment?.id}`} className={`font-semibold break-words ${done ? "text-doux line-through" : ""}`}>
+        {s.assignment?.title}
+      </Link>
+      <p className="text-sm break-words text-doux">{s.taskTitles.join(", ")}</p>
+      <SessionActions session={s} />
+    </div>
+  );
+}
+
+export function SessionActions({ session: s, onAct }: { session: Session; onAct?: () => void }) {
+  const { setSessionDone, postponeSession } = useStore();
+  const act = (fn: () => void) => () => {
+    fn();
+    onAct?.();
+  };
+  if (s.status === "done") {
+    return (
+      <button type="button" className="btn btn-link -ml-2" onClick={act(() => setSessionDone(s.blockIds, false))}>
+        Fait. Annuler
+      </button>
+    );
+  }
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      <button type="button" className="btn btn-primary" onClick={act(() => setSessionDone(s.blockIds, true))}>
+        Fait
+      </button>
+      <button type="button" className="btn btn-soft" onClick={act(() => postponeSession(s.blockIds))}>
+        Reporter
+      </button>
+    </div>
+  );
+}

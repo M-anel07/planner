@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import PageHeader from "@/components/PageHeader";
+
+const TABS = [
+  { href: "/reglages", label: "Horaires" },
+  { href: "/reglages/agendas", label: "Agendas" },
+  { href: "/reglages/synchro", label: "Synchro" },
+  { href: "/reglages/confidentialite", label: "Données" },
+];
+
+export default function SettingsLayout({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  // La page d'un agenda reste dans la rubrique « Agendas ».
+  const isOn = (href: string) => path === href || (href !== "/reglages" && path.startsWith(`${href}/`));
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="Réglages" />
+      <nav className="mb-6 grid grid-cols-4 border-b border-sable" aria-label="Rubriques">
+        {TABS.map((t) => (
+          <Link
+            key={t.href}
+            href={t.href}
+            aria-current={isOn(t.href) ? "page" : undefined}
+            className={`-mb-px flex min-h-11 items-center justify-center border-b-2 text-[15px] font-semibold ${
+              isOn(t.href) ? "border-action text-action" : "border-transparent text-doux"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      {children}
+    </div>
+  );
+}
