@@ -8,14 +8,20 @@ import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
-export const hasRedis = Boolean(REDIS_URL && REDIS_TOKEN);
+/** `||` : une variable définie mais vide ne doit pas masquer celle de l'autre nom. */
+export function redisConfig(env: Record<string, string | undefined>) {
+  const url = env.UPSTASH_REDIS_REST_URL?.trim() || env.KV_REST_API_URL?.trim();
+  const token = env.UPSTASH_REDIS_REST_TOKEN?.trim() || env.KV_REST_API_TOKEN?.trim();
+  return url && token ? { url, token } : null;
+}
+
+const config = redisConfig(process.env);
+export const hasRedis = config !== null;
 
 export async function redis<T>(command: (string | number)[]): Promise<T> {
-  const res = await fetch(REDIS_URL!, {
+  const res = await fetch(config!.url, {
     method: "POST",
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${config!.token}`, "Content-Type": "application/json" },
     body: JSON.stringify(command),
     cache: "no-store",
   });
@@ -43,6 +49,8 @@ export async function kvSet(key: string, value: string, ttlSeconds: number): Pro
     await redis(["SET", key, value, "EX", ttlSeconds]);
     return;
   }
+  // Hébergement serverless : disque en lecture seule, la base est indispensable.
+  if (process.env.VERCEL) throw new Error("Base Redis non configurée (variables KV_REST_API_URL et KV_REST_API_TOKEN).");
   const file = fileFor(key);
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, value, "utf8");

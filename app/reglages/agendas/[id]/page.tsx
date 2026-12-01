@@ -31,7 +31,7 @@ function CalendarPage() {
   const calendar = state.calendars.find((c) => c.id === id);
 
   const back = (
-    <Link href="/reglages/agendas" className="-ml-1.5 inline-flex min-h-11 items-center text-action">
+    <Link href="/reglages/agendas" className="-ml-1.5 inline-flex min-h-11 items-center text-marine">
       <ChevronLeft className="h-5 w-5" aria-hidden />
       Agendas
     </Link>
@@ -91,10 +91,10 @@ function CalendarPage() {
             ))}
           </select>
         </label>
-        <p className="mt-2 text-sm text-doux">Les parties sont celles séparées par un tiret entouré d&apos;espaces.</p>
+        <p className="mt-2 text-sm text-ardoise">Les parties sont celles séparées par un tiret entouré d&apos;espaces.</p>
         {example && (
-          <p className="mt-2 rounded-lg bg-voile px-4 py-3 break-words" aria-live="polite">
-            <span className="block text-sm text-doux">Exemple</span>
+          <p className="mt-2 rounded-lg bg-givre px-4 py-3 break-words" aria-live="polite">
+            <span className="block text-sm text-ardoise">Exemple</span>
             {shortName(example, calendar.keepParts)}
           </p>
         )}
@@ -103,7 +103,7 @@ function CalendarPage() {
       {subjects.length > 0 && (
         <section>
           <h2 className="font-semibold">Renommer</h2>
-          <p className="mt-1 mb-4 text-sm text-doux">
+          <p className="mt-1 mb-4 text-sm text-ardoise">
             Le nouveau nom s&apos;applique à tous les événements concernés, y compris les prochains. Vide le champ pour
             revenir au nom d&apos;origine.
           </p>
@@ -112,11 +112,11 @@ function CalendarPage() {
               <li key={key}>
                 <label className="block">
                   <span className="mb-1.5 block text-sm break-words">
-                    {key} <span className="text-doux">({count} fois)</span>
+                    {key} <span className="text-ardoise">({count} fois)</span>
                   </span>
                   <input
                     key={names[key]}
-                    className={`field ${isWanted(key) ? "ring-2 ring-action" : ""}`}
+                    className={`field ${isWanted(key) ? "ring-2 ring-marine" : ""}`}
                     defaultValue={names[key] ?? ""}
                     placeholder="Nouveau nom"
                     maxLength={120}
@@ -130,8 +130,8 @@ function CalendarPage() {
         </section>
       )}
 
-      <section className="border-t border-sable pt-6">
-        <p className="mb-3 text-doux">
+      <section className="border-t border-brume pt-6">
+        <p className="mb-3 text-ardoise">
           Retirer l&apos;agenda enlève ses événements de cette application. L&apos;agenda d&apos;origine n&apos;est pas modifié.
         </p>
         <ConfirmButton

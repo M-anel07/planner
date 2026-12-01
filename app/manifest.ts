@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Mon Agenda",
     short_name: "Agenda",
-    description: "Tes tâches du quotidien et tes devoirs, placés dans ton temps libre.",
+    description: "Tes devoirs, estimés et placés dans ton temps libre.",
     start_url: "/",
     display: "standalone",
     lang: "fr",

@@ -12,6 +12,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { IcsEvent } from "./ics";
+import { hasRedis, redis } from "./server/kv";
 
 export interface StoredCalendar {
   secret_hash: string;
@@ -24,8 +25,6 @@ const KEY_PREFIX = "mmi-planner:calendar:";
 /** Un flux non mis à jour depuis 180 jours expire (Redis). */
 const TTL_SECONDS = 180 * 24 * 3600;
 
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
 const DATA_DIR = path.join(process.cwd(), ".data", "calendars");
 
 export const CALENDAR_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -40,22 +39,9 @@ export function secretMatches(secret: string, expectedHash: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-async function redis<T>(command: (string | number)[]): Promise<T> {
-  const res = await fetch(REDIS_URL!, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`Redis ${res.status}`);
-  const body = (await res.json()) as { result: T; error?: string };
-  if (body.error) throw new Error(body.error);
-  return body.result;
-}
-
 export async function getCalendar(id: string): Promise<StoredCalendar | null> {
   if (!CALENDAR_ID_RE.test(id)) return null;
-  if (REDIS_URL && REDIS_TOKEN) {
+  if (hasRedis) {
     const raw = await redis<string | null>(["GET", KEY_PREFIX + id]);
     return raw ? (JSON.parse(raw) as StoredCalendar) : null;
   }
@@ -68,7 +54,7 @@ export async function getCalendar(id: string): Promise<StoredCalendar | null> {
 
 export async function saveCalendar(id: string, value: StoredCalendar): Promise<void> {
   if (!CALENDAR_ID_RE.test(id)) throw new Error("id invalide");
-  if (REDIS_URL && REDIS_TOKEN) {
+  if (hasRedis) {
     await redis(["SET", KEY_PREFIX + id, JSON.stringify(value), "EX", TTL_SECONDS]);
     return;
   }
@@ -78,7 +64,7 @@ export async function saveCalendar(id: string, value: StoredCalendar): Promise<v
 
 export async function deleteCalendar(id: string): Promise<void> {
   if (!CALENDAR_ID_RE.test(id)) return;
-  if (REDIS_URL && REDIS_TOKEN) {
+  if (hasRedis) {
     await redis(["DEL", KEY_PREFIX + id]);
     return;
   }

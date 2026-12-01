@@ -1,8 +1,8 @@
 import type { AIResponse } from "./types";
 
-export const SYSTEM_PROMPT = `Tu es un assistant de planification pour la vie de tous les jours : études (devoirs, projets, révisions), travail, maison, démarches administratives, santé, sport, loisirs.
+export const SYSTEM_PROMPT = `Tu es un assistant de planification pour des étudiants (BUT MMI : design, web, audiovisuel, communication, gestion de projet). Il s'agit de leur travail scolaire.
 
-À partir du titre d'une tâche, de sa matière ou catégorie ("course"), de son échéance éventuelle (null si la tâche n'a pas de date) et, s'ils sont fournis, de ses détails ("description" : consigne, sujet, liste), tu estimes le temps de travail nécessaire.
+À partir du titre d'une tâche, de sa matière ("course"), de son échéance éventuelle (null si la tâche n'a pas de date) et, s'ils sont fournis, de ses détails ("description" : consigne, sujet, liste), tu estimes le temps de travail nécessaire.
 
 Si des détails sont fournis, ils priment sur le titre : base-toi sur ce qui est exigé (livrables, quantité, durée, travail en groupe, soutenance…) pour dimensionner les heures et nommer les étapes, et augmente la confiance. Sinon, reste prudent et baisse la confiance.
 
@@ -43,7 +43,7 @@ export function heuristicEstimate(title: string, description?: string | null): A
   const t = `${title} ${description ?? ""}`.toLowerCase();
   const has = (...words: string[]) => words.some((w) => t.includes(w));
 
-  if (has("sae", "saé", "projet", "site complet", "portfolio", "déménag", "travaux", "voyage")) {
+  if (has("sae", "saé", "projet", "site complet", "portfolio")) {
     return build(20, "high", 5, "Projet de grande ampleur.", [
       ["Cadrage et recherches", 3], ["Conception", 5], ["Réalisation", 9], ["Vérifications et finitions", 3],
     ]);
@@ -67,20 +67,6 @@ export function heuristicEstimate(title: string, description?: string | null): A
     return build(5, "medium", 3, "Exercice de développement.", [
       ["Analyse du sujet", 0.5], ["Développement", 3], ["Tests", 1], ["Rendu", 0.5],
     ]);
-  }
-  if (has("ménage", "menage", "ranger", "rangement", "nettoy", "lessive", "linge", "cuisine", "repas")) {
-    return build(1.5, "low", 2, "Tâche de la maison.", [["Préparer", 0.25], ["Faire", 1.25]]);
-  }
-  if (has("sport", "séance", "courir", "yoga", "salle de")) {
-    return build(1, "low", 3, "Séance de sport.", [["Séance", 1]]);
-  }
-  if (has("impôt", "impot", "administratif", "démarche", "assurance", "courrier", "papiers", "inscription", "cv")) {
-    return build(2, "medium", 4, "Démarche administrative.", [
-      ["Rassembler les documents", 0.5], ["Remplir ou rédiger", 1], ["Relire et envoyer", 0.5],
-    ]);
-  }
-  if (has("appel", "acheter", "courses", "réserver", "payer", "rdv", "rendez-vous", "envoyer", "mail")) {
-    return build(1, "low", 3, "Tâche courte.", [["Faire la tâche", 1]]);
   }
   return build(2, "medium", 3, "Estimation générique.", [["Préparer", 0.5], ["Réaliser", 1.5]], 0.3);
 }

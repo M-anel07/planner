@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import AddSwitch from "@/components/AddSwitch";
 import EventForm from "@/components/EventForm";
 import PageHeader from "@/components/PageHeader";
 import { useStore } from "@/lib/store";
@@ -12,9 +11,8 @@ export default function NewEventPage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="Ajouter" back={{ href: "/", label: "Aujourd'hui" }} />
-      <AddSwitch current="/evenements/nouveau" />
-      <p className="mb-5 text-doux">Un moment à heure fixe : aucune tâche ne sera placée dessus.</p>
+      <PageHeader title="Nouvel événement" back={{ href: "/semaine", label: "Semaine" }} />
+      <p className="mb-5 text-ardoise">Un cours ou un moment occupé : aucun travail ne sera placé dessus.</p>
       <EventForm
         submitLabel="Ajouter l'événement"
         onSubmit={(event) => {

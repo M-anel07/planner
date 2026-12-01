@@ -9,14 +9,14 @@ import { normalizeRules } from "./availability";
 import { buildExportEvents } from "./calendar-export";
 import { CALENDAR_STALE_MS, fetchCalendar, upsertCalendar, type CalendarSource } from "./calendars";
 import type { ManualEvent } from "./events";
-import { manualTask, settleRepeat } from "./tasks";
+import { manualTask } from "./tasks";
 import { busyExceptions, doneHoursByAssignment, extraFreeIntervals, rescaleOpenTasks, setTaskDone } from "./planner";
 import { UNDATED_HORIZON_DAYS } from "./scheduler";
 import { autoReplan, EMPTY_STATE, postpone, restoreState, type AppState } from "./state";
 import { deleteRemote, syncOnce } from "./sync/client";
 import { deriveKeys, generateCode, parseCode } from "./sync/crypto";
 import { canonical, stamp, toSnapshot } from "./sync/merge";
-import type { AvailabilityRule, CreateAssignmentResponse, Repeat } from "./types";
+import type { AvailabilityRule, CreateAssignmentResponse } from "./types";
 
 const STORAGE_KEY = "mmi-planner:v1";
 const SYNC_CODE_KEY = "agenda:sync-code";
@@ -32,7 +32,6 @@ export interface TaskInput {
 /** Précisions sur l'échéance. */
 export interface DueOptions {
   month_only?: boolean;
-  repeat?: Repeat | null;
 }
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -293,9 +292,9 @@ function useStoreValue() {
   const actions = useMemo(
     () => ({
       /** @param hours durée choisie ; null pour la faire estimer. */
-      async addTask({ month_only, repeat, ...values }: TaskInput & DueOptions, hours: number | null): Promise<string> {
+      async addTask({ month_only, ...values }: TaskInput & DueOptions, hours: number | null): Promise<string> {
         const data = hours === null ? await estimate(values) : manualTask(values, hours, newId(), new Date());
-        const assignment = { ...data.assignment, month_only, repeat };
+        const assignment = { ...data.assignment, month_only };
         update((s) => ({ ...s, assignments: [...s.assignments, assignment], tasks: [...s.tasks, ...data.tasks] }));
         return assignment.id;
       },
@@ -312,10 +311,7 @@ function useStoreValue() {
       editTask(id: string, patch: Partial<TaskInput> & DueOptions) {
         update((s) => ({
           ...s,
-          // Changer l'échéance lève la date de début d'une occurrence répétitive.
-          assignments: s.assignments.map((a) =>
-            a.id === id ? { ...a, ...patch, ...("deadline" in patch ? { start_after: null } : {}) } : a,
-          ),
+          assignments: s.assignments.map((a) => (a.id === id ? { ...a, ...patch } : a)),
         }));
       },
       /** Nouvelles étapes d'après les détails (seulement si rien n'est encore fait). */
@@ -351,18 +347,14 @@ function useStoreValue() {
       toggleStep(stepId: string) {
         update((s) => {
           const step = s.tasks.find((t) => t.id === stepId);
-          if (!step) return s;
-          return settleRepeat(setTaskDone(s, stepId, step.status !== "done"), step.assignment_id, new Date());
+          return step ? setTaskDone(s, stepId, step.status !== "done") : s;
         });
       },
       toggleDone(id: string) {
-        update((s) => {
-          const a = s.assignments.find((x) => x.id === id);
-          if (!a) return s;
-          const status = a.status === "done" ? ("todo" as const) : ("done" as const);
-          if (!a.repeat) return { ...s, assignments: s.assignments.map((x) => (x.id === id ? { ...x, status } : x)) };
-          return settleRepeat(s, id, new Date(), status === "done");
-        });
+        update((s) => ({
+          ...s,
+          assignments: s.assignments.map((a) => (a.id === id ? { ...a, status: a.status === "done" ? "todo" : "done" } : a)),
+        }));
       },
       remove(id: string) {
         update((s) => {
@@ -377,14 +369,10 @@ function useStoreValue() {
       },
       setSessionDone(blockIds: string[], done: boolean) {
         const ids = new Set(blockIds);
-        update((s) => {
-          const next: AppState = {
-            ...s,
-            blocks: s.blocks.map((b) => (ids.has(b.id) ? { ...b, status: done ? "done" : "planned" } : b)),
-          };
-          const step = s.tasks.find((t) => s.blocks.some((b) => ids.has(b.id) && b.task_id === t.id));
-          return step ? settleRepeat(next, step.assignment_id, new Date()) : next;
-        });
+        update((s) => ({
+          ...s,
+          blocks: s.blocks.map((b) => (ids.has(b.id) ? { ...b, status: done ? "done" : "planned" } : b)),
+        }));
       },
       postponeSession(blockIds: string[]) {
         update((s) => postpone(s, blockIds, new Date()));

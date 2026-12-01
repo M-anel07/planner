@@ -44,24 +44,24 @@ export default function CalendarsPage() {
   return (
     <div className="space-y-8">
       <section>
-        <p className="mb-4 text-doux">
-          Aucune tâche n&apos;est placée pendant tes cours et rendez-vous. Les événements sur toute la journée ne comptent pas.
+        <p className="mb-4 text-ardoise">
+          Aucun travail n&apos;est placé pendant tes cours. Les événements sur toute la journée ne comptent pas.
         </p>
         {state.calendars.length > 0 && (
-          <ul className="border-t border-sable">
+          <ul className="border-t border-brume">
             {state.calendars.map((c) => (
-              <li key={c.id} className="border-b border-sable">
-                <Link href={`/reglages/agendas/${c.id}`} className="flex items-center gap-3 py-3 hover:bg-voile">
+              <li key={c.id} className="border-b border-brume">
+                <Link href={`/reglages/agendas/${c.id}`} className="flex items-center gap-3 py-3 hover:bg-givre">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.label}</span>
-                    <span className="block text-sm text-doux">
+                    <span className="block text-sm text-ardoise">
                       {Date.parse(c.synced_at) === 0
                         ? "En attente de lecture"
                         : `${c.events.length} événements, lu le ${shortDayFmt.format(new Date(c.synced_at))} à ${timeFmt.format(new Date(c.synced_at))}`}
                     </span>
-                    <span className="block text-sm font-semibold text-action">Modifier les noms ou retirer</span>
+                    <span className="block text-sm font-semibold text-marine">Modifier les noms ou retirer</span>
                   </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-action" aria-hidden />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-marine" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -78,7 +78,7 @@ export default function CalendarsPage() {
         <h2 className="font-semibold">Ajouter un agenda</h2>
         <label className="block">
           <span className="label">Nom</span>
-          <input className="field" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} placeholder="Cours, Perso, Travail…" />
+          <input className="field" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} placeholder="Emploi du temps" />
         </label>
         <label className="block">
           <span className="label">Lien de l&apos;agenda</span>
@@ -117,15 +117,15 @@ export default function CalendarsPage() {
           />
         </div>
         {error && (
-          <p role="alert" className="rounded-lg bg-peche px-4 py-3">
+          <p role="alert" className="rounded-lg bg-menthe px-4 py-3">
             {error}
           </p>
         )}
         <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-action">Où trouver le lien ?</summary>
-          <dl className="space-y-3 rounded-lg bg-voile p-4 text-[15px]">
+          <summary className="flex min-h-11 cursor-pointer items-center text-marine">Où trouver le lien ?</summary>
+          <dl className="space-y-3 rounded-lg bg-givre p-4 text-[15px]">
             <div>
-              <dt className="font-semibold">Emploi du temps (école, travail)</dt>
+              <dt className="font-semibold">Emploi du temps de l&apos;école</dt>
               <dd>Cherche « Exporter » ou « Lien iCal » sur ADE ou Hyperplanning.</dd>
             </div>
             <div>
@@ -155,9 +155,9 @@ function PhoneFeed() {
   const link = state.feed ? `${window.location.origin}/api/calendar/${state.feed.id}.ics` : "";
 
   return (
-    <section className="border-t border-sable pt-6">
+    <section className="border-t border-brume pt-6">
       <h2 className="font-semibold">Rappels dans le calendrier du téléphone</h2>
-      <p className="mt-1 mb-3 text-doux">Affiche tes tâches planifiées et échéances dans l&apos;app Calendrier, avec des rappels.</p>
+      <p className="mt-1 mb-3 text-ardoise">Affiche tes sessions de travail et tes échéances dans l&apos;app Calendrier, avec des rappels.</p>
       {!state.feed ? (
         <button type="button" className="btn btn-soft" onClick={() => setFeed(true)}>
           Activer
@@ -182,7 +182,7 @@ function PhoneFeed() {
         </div>
       )}
       {feedError && (
-        <p role="alert" className="mt-2 text-action">
+        <p role="alert" className="mt-2 text-marine">
           Mise à jour impossible : {feedError}
         </p>
       )}

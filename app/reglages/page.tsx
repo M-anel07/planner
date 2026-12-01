@@ -10,9 +10,9 @@ export default function HoursPage() {
   return (
     <div className="space-y-8">
       <section>
-        <p className="mb-4 text-doux">
-          Quand es-tu disponible pour tes tâches ? Écris début et fin, par exemple <strong>11h 15h 18h 22h</strong>. Laisse vide pour un
-          jour sans rien de prévu.
+        <p className="mb-4 text-ardoise">
+          Quand peux-tu travailler ? Écris début et fin, par exemple <strong>11h 15h 18h 22h</strong>. Laisse vide pour un
+          jour sans travail.
         </p>
         <ul className="space-y-2">
           {WEEKDAYS.map((label, i) => {
@@ -29,11 +29,11 @@ export default function HoursPage() {
         </ul>
       </section>
 
-      <label className="flex cursor-pointer items-start gap-3 border-t border-sable pt-6">
+      <label className="flex cursor-pointer items-start gap-3 border-t border-brume pt-6">
         <input type="checkbox" className="mt-0.5" checked={state.gapSettings.enabled} onChange={(e) => setUseGaps(e.target.checked)} />
         <span>
-          <span className="block font-semibold">Utiliser aussi le temps libre entre deux événements</span>
-          <span className="text-sm text-doux">
+          <span className="block font-semibold">Travailler aussi entre deux cours</span>
+          <span className="text-sm text-ardoise">
             Les trous d&apos;au moins une heure dans une même journée, hors pause déjeuner (12h à 13h).
           </span>
         </span>
@@ -76,7 +76,7 @@ function DayRow({
         />
       </label>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-action">
+        <p role="alert" className="mt-1 text-sm text-marine">
           {error}
         </p>
       )}

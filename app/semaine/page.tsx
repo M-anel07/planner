@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import DayList from "@/components/DayList";
 import PageHeader from "@/components/PageHeader";
 import WeekGrid from "@/components/WeekGrid";
@@ -35,6 +36,9 @@ export default function WeekPage() {
             <button type="button" className="btn btn-soft !w-11 !px-0" onClick={() => setSelected(addDays(selected, 7))} aria-label="Semaine suivante">
               <ChevronRight className="h-5 w-5" />
             </button>
+            <Link href="/evenements/nouveau" className="btn btn-primary ml-2 !w-11 !px-0" aria-label="Ajouter un événement" title="Ajouter un événement">
+              <Plus className="h-5 w-5" />
+            </Link>
           </div>
         }
       />
@@ -53,12 +57,12 @@ export default function WeekPage() {
                 aria-pressed={on}
                 aria-label={`${longDayFmt.format(d)}${busy ? ", travail prévu" : ""}`}
                 className={`flex min-h-16 flex-col items-center justify-center rounded-lg ${
-                  on ? "bg-action text-white" : sameDay(d, now) ? "bg-sable" : ""
+                  on ? "bg-marine text-white" : sameDay(d, now) ? "bg-brume" : ""
                 }`}
               >
                 <span className="text-xs">{d.toLocaleDateString("fr-FR", { weekday: "narrow" })}</span>
                 <span className="text-lg font-semibold">{d.getDate()}</span>
-                <span className={`h-1.5 w-1.5 rounded-full ${busy ? (on ? "bg-white" : "bg-terre") : ""}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${busy ? (on ? "bg-white" : "bg-turquoise") : ""}`} />
               </button>
             );
           })}

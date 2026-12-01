@@ -20,24 +20,23 @@ export default function DayList({ day }: { day: Date }) {
     ...sessions.map((session) => ({ starts_at: session.starts_at, ends_at: session.ends_at, event: undefined, session })),
   ].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 
-  if (items.length === 0) return <p className="border-t border-sable py-10 text-center text-doux">Rien de prévu.</p>;
+  if (items.length === 0) return <p className="border-t border-brume py-10 text-center text-ardoise">Rien de prévu.</p>;
 
   return (
-    <ol className="border-t border-sable">
+    <ol className="border-t border-brume">
       {items.map(({ starts_at, ends_at, event, session }) => (
-        <li key={event?.id ?? session!.id} className="flex gap-4 border-b border-sable py-4">
+        <li key={event?.id ?? session!.id} className="flex gap-4 border-b border-brume py-4">
           <p className="w-12 shrink-0 text-sm leading-6 tabular-nums">
             <span className="block font-semibold">{timeFmt.format(new Date(starts_at))}</span>
-            <span className="block text-doux">{timeFmt.format(new Date(ends_at))}</span>
+            <span className="block text-ardoise">{timeFmt.format(new Date(ends_at))}</span>
           </p>
           {event ? (
             <Link
               href={eventHref(event)}
-              className="min-w-0 flex-1 rounded-lg border-2 border-bordeaux px-3 py-2"
+              className="min-w-0 flex-1 rounded-lg border-2 border-marine px-3 py-2"
               title="Modifier"
             >
               <span className="block break-words">{event.title}</span>
-              {event.location && <span className="block truncate text-sm text-doux">{event.location}</span>}
             </Link>
           ) : (
             <SessionItem session={session!} />
@@ -51,11 +50,11 @@ export default function DayList({ day }: { day: Date }) {
 function SessionItem({ session: s }: { session: Session }) {
   const done = s.status === "done";
   return (
-    <div className={`min-w-0 flex-1 border-l-4 pl-3 ${done ? "border-rose" : "border-brique"}`}>
-      <Link href={`/taches/${s.assignment?.id}`} className={`font-semibold break-words ${done ? "text-doux line-through" : ""}`}>
+    <div className={`min-w-0 flex-1 border-l-4 pl-3 ${done ? "border-ligne" : "border-turquoise"}`}>
+      <Link href={`/taches/${s.assignment?.id}`} className={`font-semibold break-words ${done ? "text-ardoise line-through" : ""}`}>
         {s.assignment?.title}
       </Link>
-      <p className="text-sm break-words text-doux">{s.taskTitles.join(", ")}</p>
+      <p className="text-sm break-words text-ardoise">{s.taskTitles.join(", ")}</p>
       <SessionActions session={s} />
     </div>
   );

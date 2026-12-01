@@ -27,7 +27,7 @@ export default function ConfirmButton({
     );
   }
   return (
-    <div role="alertdialog" aria-label={question} className="w-full rounded-lg bg-peche p-4">
+    <div role="alertdialog" aria-label={question} className="w-full rounded-lg bg-menthe p-4">
       <p className="mb-3">{question}</p>
       <div className="flex flex-wrap gap-2">
         <button

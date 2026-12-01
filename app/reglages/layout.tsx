@@ -9,7 +9,7 @@ const TABS = [
   { href: "/reglages", label: "Horaires" },
   { href: "/reglages/agendas", label: "Agendas" },
   { href: "/reglages/synchro", label: "Synchro" },
-  { href: "/reglages/confidentialite", label: "Données" },
+  { href: "/reglages/mentions", label: "Légal" },
 ];
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
@@ -19,14 +19,14 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Réglages" />
-      <nav className="mb-6 grid grid-cols-4 border-b border-sable" aria-label="Rubriques">
+      <nav className="mb-6 grid grid-cols-4 border-b border-brume" aria-label="Rubriques">
         {TABS.map((t) => (
           <Link
             key={t.href}
             href={t.href}
             aria-current={isOn(t.href) ? "page" : undefined}
             className={`-mb-px flex min-h-11 items-center justify-center border-b-2 text-[15px] font-semibold ${
-              isOn(t.href) ? "border-action text-action" : "border-transparent text-doux"
+              isOn(t.href) ? "border-marine text-marine" : "border-transparent text-ardoise"
             }`}
           >
             {t.label}

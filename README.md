@@ -19,9 +19,9 @@ Sans clé Groq, une estimation locale simple prend le relais.
 |---|---|
 | Aujourd'hui | Cours, rendez-vous et sessions du jour (« Fait » / « Reporter ») |
 | Semaine | Calendrier (un jour à la fois sur téléphone) |
-| Tâches | Liste, ajout (date précise, mois ou sans date ; durée choisie ou estimée ; répétition), étapes, détails (texte ou PDF) |
-| Ajouter → Événement | Moment à heure fixe, une fois ou chaque semaine |
-| Réglages | Horaires de travail, agendas (noms raccourcis ou choisis, retrait), synchronisation, données |
+| Tâches | Liste et ajout (bouton +) : date, mois ou sans date ; étapes, consigne (texte ou PDF) |
+| Semaine → + | Ajouter un événement (une fois ou chaque semaine) |
+| Réglages | Horaires de travail, agendas (noms raccourcis ou choisis, retrait), synchronisation, mentions légales |
 
 ## Mettre en ligne (Vercel)
 
@@ -39,7 +39,7 @@ Un code aléatoire de 20 caractères est créé sur un appareil et saisi sur les
 
 - Aucun compte : chaque visiteur a ses propres données dans son navigateur.
 - Limites par adresse IP : 30 estimations IA par heure (au-delà : estimation locale), lecture d'agendas, PDF et synchronisation limitées ; plafond quotidien global `AI_DAILY_LIMIT`.
-- La page Réglages → Données explique ce qui est envoyé au serveur et à Groq. Un site ouvert au public peut aussi demander des mentions légales, non fournies ici.
+- La page Réglages → Légal contient les mentions légales (éditeur non professionnel anonyme, hébergeur Vercel) et l'usage des données. Variable facultative `NEXT_PUBLIC_CONTACT_EMAIL` : adresse de contact affichée.
 
 ## Code
 

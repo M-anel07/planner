@@ -18,12 +18,12 @@ export function appIcon(size: number) {
           justifyContent: "center",
           gap: 9 * u,
           paddingLeft: 22 * u,
-          background: "#eee2df",
+          background: "#1c2942",
         }}
       >
-        {bar(56, "#b36a5e")}
-        {bar(38, "#ca7c5c")}
-        {bar(48, "#c89f9c")}
+        {bar(56, "#5fc2ba")}
+        {bar(38, "#ffffff")}
+        {bar(48, "#5fc2ba")}
       </div>
     ),
     { width: size, height: size },

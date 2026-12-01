@@ -24,7 +24,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <a href="#contenu" className="btn btn-primary sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50">
         Aller au contenu
       </a>
-      <aside className="hidden w-60 shrink-0 bg-sable lg:block">
+      <aside className="hidden w-60 shrink-0 bg-marine text-white lg:block">
         <div className="sticky top-0 flex flex-col gap-1 p-4">
           <p className="px-3 pt-2 pb-5 text-lg font-bold">Mon Agenda</p>
           <nav className="flex flex-col gap-1" aria-label="Pages">
@@ -33,14 +33,14 @@ export default function Shell({ children }: { children: ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active(href) ? "page" : undefined}
-                className={`rounded-lg px-3 py-2.5 font-medium ${active(href) ? "bg-white text-action" : "hover:bg-peche"}`}
+                className={`rounded-lg px-3 py-2.5 font-medium ${active(href) ? "bg-turquoise text-nuit" : "hover:bg-ardoise"}`}
               >
                 {label}
               </Link>
             ))}
           </nav>
-          <Link href="/taches/nouvelle" className="btn btn-primary mt-5">
-            Ajouter
+          <Link href="/reglages/mentions" className="mt-8 px-3 py-2 text-sm text-white/70 hover:text-white">
+            Mentions légales
           </Link>
         </div>
       </aside>
@@ -51,7 +51,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-sable bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-brume bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Pages"
       >
         {PAGES.map(({ href, label, icon: Icon }) => (
@@ -60,7 +60,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             href={href}
             aria-current={active(href) ? "page" : undefined}
             className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${
-              active(href) ? "text-action" : "text-doux"
+              active(href) ? "text-marine" : "text-ardoise"
             }`}
           >
             <Icon className="h-6 w-6" strokeWidth={active(href) ? 2.4 : 1.7} aria-hidden />

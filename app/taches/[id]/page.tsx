@@ -8,7 +8,7 @@ import DeadlineField, { initialDeadline, readDeadline } from "@/components/Deadl
 import PdfImport from "@/components/PdfImport";
 import { useStore, type DueOptions } from "@/lib/store";
 import { DESCRIPTION_MAX, effectiveHours, type Assignment } from "@/lib/types";
-import { formatDue, formatHours, useNow } from "@/lib/ui";
+import { formatDue, formatHours, longDayFmt, timeFmt, useNow } from "@/lib/ui";
 
 export default function TaskPage() {
   const { id } = useParams<{ id: string }>();
@@ -26,6 +26,10 @@ export default function TaskPage() {
   const total = effectiveHours(task);
   const done = store.doneHours.get(id) ?? 0;
   const finished = task.status === "done";
+  const stepIds = new Set(steps.map((x) => x.id));
+  const next = store.state.blocks.find(
+    (b) => b.status === "planned" && stepIds.has(b.task_id) && Date.parse(b.ends_at) > now.getTime(),
+  );
 
   const recompute = async () => {
     setBusy(true);
@@ -48,65 +52,38 @@ export default function TaskPage() {
       />
 
       {!task.feasible && !finished && (
-        <p role="alert" className="mb-6 rounded-lg bg-peche px-4 py-3">
+        <p role="alert" className="mb-6 rounded-lg bg-menthe px-4 py-3">
           Il manque du temps libre avant l&apos;échéance. Ajoute des horaires dans les réglages ou réduis le temps prévu.
         </p>
       )}
 
       <section className="mb-8">
         <h2 className="mb-2 font-semibold">Étapes</h2>
-        <ul className="border-t border-sable">
+        <ul className="border-t border-brume">
           {steps.map((s) => (
-            <li key={s.id} className="border-b border-sable">
+            <li key={s.id} className="border-b border-brume">
               <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
                 <input type="checkbox" checked={s.status === "done"} disabled={finished} onChange={() => store.toggleStep(s.id)} />
-                <span className={`min-w-0 flex-1 break-words ${s.status === "done" ? "text-doux line-through" : ""}`}>{s.title}</span>
-                <span className="shrink-0 text-sm text-doux tabular-nums">{formatHours(s.hours)}</span>
+                <span className={`min-w-0 flex-1 break-words ${s.status === "done" ? "text-ardoise line-through" : ""}`}>{s.title}</span>
+                <span className="shrink-0 text-sm text-ardoise tabular-nums">{formatHours(s.hours)}</span>
               </label>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-semibold">Temps prévu</h2>
-          <p className="text-sm text-doux">{formatHours(done)} déjà faites</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            className="btn btn-soft !w-11 !px-0 text-xl"
-            aria-label="Enlever 30 minutes"
-            disabled={finished || total <= 0.25}
-            onClick={() => store.setHours(id, Math.max(0.25, total - 0.5))}
-          >
-            −
-          </button>
-          <span className="min-w-20 text-center text-lg font-semibold tabular-nums">{formatHours(total)}</span>
-          <button
-            type="button"
-            className="btn btn-soft !w-11 !px-0 text-xl"
-            aria-label="Ajouter 30 minutes"
-            disabled={finished || total >= 200}
-            onClick={() => store.setHours(id, Math.min(200, total + 0.5))}
-          >
-            +
-          </button>
-        </div>
-      </section>
+      {next && !finished && (
+        <p className="mb-6 text-ardoise">
+          Prochaine session : {longDayFmt.format(new Date(next.starts_at))} à {timeFmt.format(new Date(next.starts_at))}.
+        </p>
+      )}
 
-      <details className="border-t border-sable">
-        <summary className="flex min-h-14 cursor-pointer items-center font-semibold">Changer l&apos;échéance</summary>
-        <DueEditor
-          key={`${task.deadline}|${task.month_only}|${task.repeat}`}
-          task={task}
-          onSave={(due) => store.editTask(id, due)}
-        />
-      </details>
+      <button type="button" className="btn btn-primary mb-8 w-full" onClick={() => store.toggleDone(id)}>
+        {finished ? "Rouvrir la tâche" : "Marquer comme terminée"}
+      </button>
 
-      <details className="mb-8 border-y border-sable">
-        <summary className="flex min-h-14 cursor-pointer items-center font-semibold">Modifier la tâche</summary>
+      <details className="border-y border-brume">
+        <summary className="flex min-h-14 cursor-pointer items-center font-semibold">Modifier</summary>
         <div className="space-y-5 pb-5">
           {/* `key` : le champ se met à jour si la valeur change ailleurs (autre appareil, PDF). */}
           <label className="block">
@@ -119,8 +96,9 @@ export default function TaskPage() {
               onBlur={(e) => e.target.value.trim().length >= 2 && store.editTask(id, { title: e.target.value.trim() })}
             />
           </label>
+          <DueEditor key={`${task.deadline}|${task.month_only}`} task={task} onSave={(due) => store.editTask(id, due)} />
           <label className="block">
-            <span className="label">Catégorie</span>
+            <span className="label">Matière</span>
             <input
               key={task.course}
               className="field"
@@ -129,13 +107,37 @@ export default function TaskPage() {
               onBlur={(e) => store.editTask(id, { course: e.target.value.trim() || null })}
             />
           </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm font-semibold">Temps prévu</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                className="btn btn-soft !w-11 !px-0 text-xl"
+                aria-label="Enlever 30 minutes"
+                disabled={finished || total <= 0.25}
+                onClick={() => store.setHours(id, Math.max(0.25, total - 0.5))}
+              >
+                −
+              </button>
+              <span className="min-w-20 text-center font-semibold tabular-nums">{formatHours(total)}</span>
+              <button
+                type="button"
+                className="btn btn-soft !w-11 !px-0 text-xl"
+                aria-label="Ajouter 30 minutes"
+                disabled={finished || total >= 200}
+                onClick={() => store.setHours(id, Math.min(200, total + 0.5))}
+              >
+                +
+              </button>
+            </div>
+          </div>
           <div>
             <label className="block">
-              <span className="label">Détails</span>
+              <span className="label">Consigne</span>
               <textarea
                 key={task.description}
                 className="field"
-                rows={6}
+                rows={5}
                 defaultValue={task.description ?? ""}
                 maxLength={DESCRIPTION_MAX}
                 onBlur={(e) => store.editTask(id, { description: e.target.value.trim() || null })}
@@ -151,19 +153,16 @@ export default function TaskPage() {
             </button>
           )}
           {error && (
-            <p role="alert" className="text-action">
+            <p role="alert" className="font-semibold">
               {error}
             </p>
           )}
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button type="button" className="btn btn-primary" onClick={() => store.toggleDone(id)}>
-          {finished ? "Rouvrir la tâche" : "Marquer comme terminée"}
-        </button>
+      <div className="mt-4">
         <ConfirmButton
-          label="Supprimer"
+          label="Supprimer la tâche"
           question={`Supprimer « ${task.title} » ?`}
           onConfirm={() => {
             router.replace("/taches");
@@ -181,16 +180,16 @@ function DueEditor({ task, onSave }: { task: Assignment; onSave: (due: DueOption
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <div className="space-y-3 pb-5">
+    <div className="space-y-3">
       <DeadlineField value={value} onChange={setValue} />
       {error && (
-        <p role="alert" className="text-action">
+        <p role="alert" className="text-marine">
           {error}
         </p>
       )}
       <button
         type="button"
-        className="btn btn-primary"
+        className="btn btn-soft"
         onClick={() => {
           const due = readDeadline(value);
           if (typeof due === "string") return setError(due);
@@ -198,7 +197,7 @@ function DueEditor({ task, onSave }: { task: Assignment; onSave: (due: DueOption
           onSave(due);
         }}
       >
-        Enregistrer l&apos;échéance
+        Enregistrer la date
       </button>
     </div>
   );

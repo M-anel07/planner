@@ -17,7 +17,6 @@ export default function EventForm({
   const [date, setDate] = useState(() => initial?.date ?? dayString(new Date()));
   const [start, setStart] = useState(initial?.start ?? "18:00");
   const [end, setEnd] = useState(initial?.end ?? "19:00");
-  const [location, setLocation] = useState(initial?.location ?? "");
   const [weekly, setWeekly] = useState(initial?.weekly ?? false);
   const [until, setUntil] = useState(initial?.until ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +33,6 @@ export default function EventForm({
       date,
       start,
       end,
-      location: location.trim() || undefined,
       weekly,
       until: weekly && until ? until : undefined,
       skip: initial?.skip,
@@ -73,19 +71,13 @@ export default function EventForm({
       {weekly && (
         <label className="block">
           <span className="label">
-            Jusqu&apos;au <span className="font-normal text-doux">(facultatif)</span>
+            Jusqu&apos;au <span className="font-normal text-ardoise">(facultatif)</span>
           </span>
           <input type="date" className="field" value={until} onChange={(e) => setUntil(e.target.value)} />
         </label>
       )}
-      <label className="block">
-        <span className="label">
-          Lieu <span className="font-normal text-doux">(facultatif)</span>
-        </span>
-        <input className="field" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
-      </label>
       {error && (
-        <p role="alert" className="rounded-lg bg-peche px-4 py-3">
+        <p role="alert" className="rounded-lg bg-menthe px-4 py-3">
           {error}
         </p>
       )}

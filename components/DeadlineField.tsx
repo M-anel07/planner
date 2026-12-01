@@ -1,20 +1,20 @@
 "use client";
 
+import { dayString } from "@/lib/events";
 import { endOfMonth } from "@/lib/tasks";
-import type { Assignment, Repeat } from "@/lib/types";
-import { addDays, monthFmt, toDateInput } from "@/lib/ui";
+import type { Assignment } from "@/lib/types";
+import { addDays, monthFmt } from "@/lib/ui";
 import Choices from "./Choices";
 
 export interface DeadlineValue {
   mode: "date" | "month" | "none";
-  /** Valeur d'un champ datetime-local. */
+  /** « AAAA-MM-JJ » */
   date: string;
   /** « AAAA-MM » */
   month: string;
-  repeat: Repeat | null;
 }
 
-const monthKey = (d: Date) => toDateInput(d).slice(0, 7);
+const monthKey = (d: Date) => dayString(d).slice(0, 7);
 
 /** Les 18 prochains mois, plus celui déjà choisi. */
 function monthOptions(selected: string) {
@@ -25,83 +25,50 @@ function monthOptions(selected: string) {
 }
 
 export function initialDeadline(task?: Assignment): DeadlineValue {
-  const inAWeek = addDays(new Date(), 7);
-  inAWeek.setHours(23, 59, 0, 0);
   const current = task?.deadline ? new Date(task.deadline) : null;
+  const now = new Date();
   return {
     mode: !task ? "date" : !current ? "none" : task.month_only ? "month" : "date",
-    date: toDateInput(current ?? inAWeek),
-    month: monthKey(current ?? new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)),
-    repeat: task?.repeat ?? null,
+    date: dayString(current ?? addDays(now, 7)),
+    month: monthKey(current ?? new Date(now.getFullYear(), now.getMonth() + 1, 1)),
   };
 }
 
-/** Valeur saisie → champs de la tâche, ou message d'erreur. */
-export function readDeadline(
-  v: DeadlineValue,
-): { deadline: string | null; month_only: boolean; repeat: Repeat | null } | string {
-  if (v.mode === "none") return { deadline: null, month_only: false, repeat: null };
-  if (v.mode === "month") return { deadline: endOfMonth(v.month), month_only: true, repeat: null };
-  const date = new Date(v.date);
-  if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) {
-    return "Choisis une date à venir, un mois, ou « Sans date ».";
-  }
-  return { deadline: date.toISOString(), month_only: false, repeat: v.repeat };
+/** Valeur saisie → champs de la tâche, ou message d'erreur. Une date vaut jusqu'à 23 h 59. */
+export function readDeadline(v: DeadlineValue): { deadline: string | null; month_only: boolean } | string {
+  if (v.mode === "none") return { deadline: null, month_only: false };
+  if (v.mode === "month") return { deadline: endOfMonth(v.month), month_only: true };
+  const date = new Date(`${v.date}T23:59:00`);
+  if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return "Choisis une date à venir.";
+  return { deadline: date.toISOString(), month_only: false };
 }
 
 export default function DeadlineField({ value, onChange }: { value: DeadlineValue; onChange: (v: DeadlineValue) => void }) {
   const set = (patch: Partial<DeadlineValue>) => onChange({ ...value, ...patch });
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <Choices
-        legend="Échéance"
+        legend="À rendre"
         value={value.mode}
         onChange={(mode) => set({ mode })}
         options={[
-          { value: "date", label: "Date précise" },
+          { value: "date", label: "Une date" },
           { value: "month", label: "Un mois" },
           { value: "none", label: "Sans date" },
         ]}
       />
-
       {value.mode === "date" && (
-        <>
-          <input
-            type="datetime-local"
-            className="field"
-            aria-label="Date et heure d'échéance"
-            value={value.date}
-            onChange={(e) => set({ date: e.target.value })}
-          />
-          <label className="block">
-            <span className="label">Répétition</span>
-            <select className="field" value={value.repeat ?? ""} onChange={(e) => set({ repeat: (e.target.value || null) as Repeat | null })}>
-              <option value="">Une seule fois</option>
-              <option value="daily">Chaque jour</option>
-              <option value="weekly">Chaque semaine</option>
-              <option value="monthly">Chaque mois</option>
-            </select>
-          </label>
-          {value.repeat && <p className="text-sm text-doux">La suivante est créée quand tu termines celle-ci.</p>}
-        </>
+        <input type="date" className="field" aria-label="Date de rendu" value={value.date} onChange={(e) => set({ date: e.target.value })} />
       )}
-
       {value.mode === "month" && (
-        <>
-          <select className="field first-letter:uppercase" aria-label="Mois d'échéance" value={value.month} onChange={(e) => set({ month: e.target.value })}>
-            {monthOptions(value.month).map((m) => (
-              <option key={m.key} value={m.key}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-          <p className="text-sm text-doux">Prévue pour être finie avant la fin du mois. Tu pourras préciser la date plus tard.</p>
-        </>
-      )}
-
-      {value.mode === "none" && (
-        <p className="text-sm text-doux">Placée dans ton temps libre des 4 prochaines semaines, après les tâches datées.</p>
+        <select className="field" aria-label="Mois de rendu" value={value.month} onChange={(e) => set({ month: e.target.value })}>
+          {monthOptions(value.month).map((m) => (
+            <option key={m.key} value={m.key}>
+              {m.label}
+            </option>
+          ))}
+        </select>
       )}
     </div>
   );

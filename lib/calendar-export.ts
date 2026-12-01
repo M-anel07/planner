@@ -38,7 +38,7 @@ export function buildExportEvents(input: ExportInput, opts: ExportOptions = {}):
       summary: `${done ? "✅" : "📚"} ${s.assignment.title}`,
       description: [
         s.taskTitles.map((t) => `• ${t}`).join("\n"),
-        s.assignment.course ? `Catégorie : ${s.assignment.course}` : null,
+        s.assignment.course ? `Matière : ${s.assignment.course}` : null,
         s.assignment.deadline && !s.assignment.month_only
           ? `Échéance : ${new Date(s.assignment.deadline).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`
           : null,
@@ -57,7 +57,7 @@ export function buildExportEvents(input: ExportInput, opts: ExportOptions = {}):
       start: new Date(end - 30 * 60_000).toISOString(),
       end: a.deadline,
       summary: `📌 Échéance : ${a.title} (${timeFmt(a.deadline)})`,
-      description: a.course ? `Catégorie : ${a.course}` : undefined,
+      description: a.course ? `Matière : ${a.course}` : undefined,
       alarmMinutes: 24 * 60,
     });
   }

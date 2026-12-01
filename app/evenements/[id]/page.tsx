@@ -40,7 +40,7 @@ function EventPage() {
         submitLabel="Enregistrer"
         onSubmit={(next) => leave(() => editEvent(id, next))}
       />
-      <div className="mt-6 flex flex-wrap gap-2 border-t border-sable pt-4">
+      <div className="mt-6 flex flex-wrap gap-2 border-t border-brume pt-4">
         {event.weekly && day && (
           <ConfirmButton
             label="Supprimer ce jour seulement"

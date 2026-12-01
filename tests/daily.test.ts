@@ -1,5 +1,5 @@
 /**
- * Tests : événements saisis à la main, tâches répétitives, durée choisie, échéance au mois.
+ * Tests : événements saisis à la main, durée choisie, échéance au mois.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,22 +7,21 @@ import { buildExportEvents } from "../lib/calendar-export";
 import { expandEvents, type ManualEvent } from "../lib/events";
 import { autoReplan, EMPTY_STATE, type AppState } from "../lib/state";
 import { merge, stamp, toSnapshot } from "../lib/sync/merge";
-import { endOfMonth, manualTask, settleRepeat, shiftDate } from "../lib/tasks";
-import type { Repeat } from "../lib/types";
+import { endOfMonth, manualTask } from "../lib/tasks";
 
 const NOW = new Date(2026, 10, 9, 8, 0); // lundi 9 novembre, heure locale
 const rules = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start_time: "18:00", end_time: "20:00" }));
 
 const event: ManualEvent = { id: "e", title: "Sport", date: "2026-11-09", start: "18:00", end: "20:00", weekly: false };
 
-function withTask(deadline: Date | null, repeat: Repeat | null = null): AppState {
+function withTask(deadline: Date | null): AppState {
   const { assignment, tasks } = manualTask(
     { title: "Ménage", deadline: deadline?.toISOString() ?? null, course: null, description: null },
     1,
     "m",
     NOW,
   );
-  return { ...EMPTY_STATE, rules, assignments: [{ ...assignment, repeat }], tasks };
+  return { ...EMPTY_STATE, rules, assignments: [assignment], tasks };
 }
 
 test("événement : répétition hebdomadaire, date retirée et date de fin", () => {
@@ -51,37 +50,6 @@ test("durée choisie : une seule étape de cette durée, planifiée en entier", 
   assert.equal(minutes, 60);
 });
 
-test("répétition : terminer crée la suivante, une seule fois, planifiée après la période", () => {
-  const due = new Date(2026, 10, 12, 23, 0);
-  const base = withTask(due, "weekly");
-  const twice = settleRepeat(settleRepeat(base, "m", NOW, true), "m", NOW, true);
-  assert.equal(twice.assignments.length, 2);
-  const next = twice.assignments[1];
-  assert.equal(new Date(next.deadline!).getDate(), 19);
-  assert.equal(next.status, "todo");
-  const planned = autoReplan(twice, NOW);
-  assert.ok(planned.blocks.length > 0);
-  assert.ok(planned.blocks.every((b) => Date.parse(b.starts_at) >= due.getTime()));
-});
-
-test("répétition : tout le temps fait suffit, et annuler retire la suivante", () => {
-  const planned = autoReplan(withTask(new Date(2026, 10, 12, 23, 0), "weekly"), NOW);
-  const checked: AppState = { ...planned, blocks: planned.blocks.map((b) => ({ ...b, status: "done" })) };
-  const done = settleRepeat(checked, "m", NOW);
-  assert.equal(done.assignments[0].status, "done");
-  assert.equal(done.assignments.length, 2);
-  const undone = settleRepeat({ ...done, blocks: done.blocks.map((b) => ({ ...b, status: "planned" })) }, "m", NOW);
-  assert.equal(undone.assignments.length, 1);
-  assert.equal(undone.assignments[0].status, "todo");
-  // « Rouvrir » retire aussi la suivante, même si le temps avait été fait.
-  assert.equal(settleRepeat(done, "m", NOW, false).assignments.length, 1);
-});
-
-test("répétition mensuelle : fin de mois respectée", () => {
-  const feb = shiftDate(new Date(2027, 0, 31, 18, 0), "monthly");
-  assert.deepEqual([feb.getMonth(), feb.getDate()], [1, 28]);
-});
-
 test("échéance au mois : fin du mois, sans événement d'échéance sur le téléphone", () => {
   const end = new Date(endOfMonth("2027-04"));
   assert.deepEqual([end.getFullYear(), end.getMonth(), end.getDate()], [2027, 3, 30]);
@@ -89,4 +57,19 @@ test("échéance au mois : fin du mois, sans événement d'échéance sur le té
   const s = autoReplan({ ...base, assignments: base.assignments.map((a) => ({ ...a, month_only: true })) }, NOW);
   assert.ok(s.assignments[0].feasible);
   assert.ok(buildExportEvents(s).every((e) => !e.uid.startsWith("deadline-")));
+});
+
+test("échéance lointaine : rien n'est placé avant les deux semaines qui précèdent", () => {
+  const due = new Date(2027, 1, 15, 23, 59);
+  const s = autoReplan(withTask(due), NOW);
+  assert.ok(s.blocks.length > 0);
+  assert.ok(s.blocks.every((b) => Date.parse(b.starts_at) >= due.getTime() - 15 * 86_400_000));
+});
+
+test("échéance lointaine : commence plus tôt si la période est entièrement occupée", () => {
+  const due = new Date(2026, 11, 20, 23, 59);
+  const busy = { starts_at: new Date(2026, 11, 1).toISOString(), ends_at: due.toISOString() };
+  const s = autoReplan({ ...withTask(due), exceptions: [busy] }, NOW);
+  assert.ok(s.blocks.length > 0);
+  assert.ok(s.assignments[0].feasible);
 });

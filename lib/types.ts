@@ -44,11 +44,6 @@ export const AssignmentSchema = z.object({
   deadline: IsoDateTime.nullable(),
   /** L'échéance n'est connue qu'au mois près (deadline = fin du mois). */
   month_only: z.boolean().optional(),
-  repeat: z.enum(["daily", "weekly", "monthly"]).nullish(),
-  /** Première occurrence d'une série répétitive. */
-  series: z.string().optional(),
-  /** Rien n'est planifié avant cette date. */
-  start_after: IsoDateTime.nullish(),
   status: AssignmentStatusSchema,
   /** Estimation brute de l'IA (heures). */
   ai_hours: z.number().positive().max(200),
@@ -64,7 +59,6 @@ export const AssignmentSchema = z.object({
   created_at: IsoDateTime,
 });
 export type Assignment = z.infer<typeof AssignmentSchema>;
-export type Repeat = NonNullable<Assignment["repeat"]>;
 
 /* ------------------------------------------------------------------ */
 /*  Task (Sous-tâche)                                                  */

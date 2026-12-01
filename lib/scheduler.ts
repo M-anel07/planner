@@ -3,6 +3,7 @@
  *
  * Place les sous-tâches des devoirs dans les disponibilités récurrentes de l'étudiant :
  *  - tâches sans date placées après les autres, sur 4 semaines, 2 h par jour au plus ;
+ *  - travail commencé 2 semaines avant l'échéance (plus tôt si nécessaire) ;
  *  - devoirs triés par date de rendu (la plus proche d'abord : plus le rendu est loin, moins
  *    c'est prioritaire), puis urgency_score décroissant en cas d'égalité ;
  *  - sous-tâches placées dans l'ordre `position`, chronologiquement croissantes ;
@@ -137,21 +138,27 @@ export function scheduleAssignments(input: ScheduleInput): ScheduleResult {
     const dated = assignment.deadline !== null;
     const limit = assignment.deadline ? Date.parse(assignment.deadline) - opts.bufferMs : horizon;
 
-    // Occurrence à venir d'une tâche répétitive : pas avant le début de sa période.
-    const begin = Math.max(from, assignment.start_after ? ceilToQuarter(Date.parse(assignment.start_after)) : from);
+    // Une échéance lointaine ne remplit pas le planning dès aujourd'hui.
+    const begin = dated ? Math.max(from, ceilToQuarter(limit - leadDays(requiredMin) * 24 * HOUR)) : from;
 
     let placed: Placement[] = [];
     let leftover = requiredMin;
 
     if (requiredMin > 0) {
       // Passe 1 : plafond quotidien → étalement sur tous les jours disponibles.
-      // Sans date : une session par jour au plus, dès que possible.
-      const cap = dated ? dailyCap(slots, begin, limit, requiredMin, opts) : opts.maxBlockMin;
-      let attempt = placeWork(work, slots, begin, limit, cap, opts);
-      // Passe 2 : si le lissage ne suffit pas, on lève le plafond.
-      if (dated && attempt.leftover > 0 && Number.isFinite(cap)) {
-        attempt = placeWork(work, slots, begin, limit, Infinity, opts);
-      }
+      const plan = (start: number) => {
+        // Sans date : une session par jour au plus, dès que possible.
+        const cap = dated ? dailyCap(slots, start, limit, requiredMin, opts) : opts.maxBlockMin;
+        // Passe 1 : plafond quotidien → étalement sur tous les jours disponibles.
+        const first = placeWork(work, slots, start, limit, cap, opts);
+        // Passe 2 : si le lissage ne suffit pas, on lève le plafond.
+        return dated && first.leftover > 0 && Number.isFinite(cap)
+          ? placeWork(work, slots, start, limit, Infinity, opts)
+          : first;
+      };
+      let attempt = plan(begin);
+      // Pas assez de temps dans cette période : on commence plus tôt.
+      if (attempt.leftover > 0 && begin > from) attempt = plan(from);
       placed = attempt.placements;
       leftover = attempt.leftover;
       slots = attempt.slots;
@@ -226,6 +233,9 @@ export function computeFreeHours(
 
 /** Durée sur laquelle les tâches sans date sont planifiées. */
 export const UNDATED_HORIZON_DAYS = 28;
+
+/** Jours avant l'échéance où le travail commence : 2 semaines, davantage pour un gros projet. */
+export const leadDays = (requiredMin: number) => Math.max(14, Math.ceil((requiredMin / 60) * 1.5));
 
 export const DEFAULT_SCHEDULER_OPTIONS = {
   maxBlockHours: 2,

@@ -42,7 +42,7 @@ export default function PdfImport({ onText }: { onText: (text: string) => void }
         }}
       />
       {error && (
-        <p role="alert" className="text-sm text-action">
+        <p role="alert" className="text-sm text-marine">
           {error}
         </p>
       )}

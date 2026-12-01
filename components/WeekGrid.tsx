@@ -46,10 +46,10 @@ export default function WeekGrid({ days }: { days: Date[] }) {
   return (
     <>
       {current && (
-        <div className="sticky top-0 z-30 mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-sable px-4 py-3">
+        <div className="sticky top-0 z-30 mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-brume px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{current.assignment?.title}</p>
-            <p className="truncate text-sm text-doux">
+            <p className="truncate text-sm text-ardoise">
               {longDayFmt.format(new Date(current.starts_at))}, {timeFmt.format(new Date(current.starts_at))} à{" "}
               {timeFmt.format(new Date(current.ends_at))} · {current.taskTitles.join(", ")}
             </p>
@@ -64,8 +64,8 @@ export default function WeekGrid({ days }: { days: Date[] }) {
       <div className="grid grid-cols-[3rem_repeat(7,minmax(0,1fr))]">
         <div />
         {days.map((d) => (
-          <div key={d.getTime()} className="border-b border-sable pb-2 text-center">
-            <span className={`inline-block rounded-md px-2 py-1 text-sm ${sameDay(d, now) ? "bg-action font-semibold text-white" : ""}`}>
+          <div key={d.getTime()} className="border-b border-brume pb-2 text-center">
+            <span className={`inline-block rounded-md px-2 py-1 text-sm ${sameDay(d, now) ? "bg-marine font-semibold text-white" : ""}`}>
               {d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}
             </span>
           </div>
@@ -73,24 +73,24 @@ export default function WeekGrid({ days }: { days: Date[] }) {
 
         <div className="relative" style={{ height: hours.length * PX_PER_HOUR }}>
           {hours.slice(1).map((h) => (
-            <span key={h} className="absolute right-2 -translate-y-1/2 text-xs text-doux tabular-nums" style={{ top: (h - min) * PX_PER_HOUR }}>
+            <span key={h} className="absolute right-2 -translate-y-1/2 text-xs text-ardoise tabular-nums" style={{ top: (h - min) * PX_PER_HOUR }}>
               {h}h
             </span>
           ))}
         </div>
 
         {days.map((day, i) => (
-          <div key={day.getTime()} className="relative border-l border-sable" style={{ height: hours.length * PX_PER_HOUR }}>
+          <div key={day.getTime()} className="relative border-l border-brume" style={{ height: hours.length * PX_PER_HOUR }}>
             {rangesForDay(state.rules, i + 1).map((r) => (
-              <div key={r.start_time} className="absolute inset-x-0 bg-voile" style={box(toHour(r.start_time), toHour(r.end_time))} />
+              <div key={r.start_time} className="absolute inset-x-0 bg-givre" style={box(toHour(r.start_time), toHour(r.end_time))} />
             ))}
             {gaps
               .filter((g) => sameDay(new Date(g.starts_at), day))
               .map((g) => (
-                <div key={g.starts_at} className="absolute inset-x-0 bg-voile" style={box(hourOf(new Date(g.starts_at)), endHour(g.starts_at, g.ends_at))} />
+                <div key={g.starts_at} className="absolute inset-x-0 bg-givre" style={box(hourOf(new Date(g.starts_at)), endHour(g.starts_at, g.ends_at))} />
               ))}
             {hours.map((h) => (
-              <div key={h} className="absolute inset-x-0 border-t border-sable/60" style={{ top: (h - min) * PX_PER_HOUR }} />
+              <div key={h} className="absolute inset-x-0 border-t border-brume/60" style={{ top: (h - min) * PX_PER_HOUR }} />
             ))}
 
             {/* Événements simultanés côte à côte ; un espace sépare ceux qui se suivent. */}
@@ -101,7 +101,7 @@ export default function WeekGrid({ days }: { days: Date[] }) {
                 <Link
                   key={e.id}
                   href={eventHref(e)}
-                  className="absolute z-[5] overflow-hidden rounded-md border-2 border-bordeaux bg-white px-1.5 py-0.5 text-xs break-words hover:bg-voile"
+                  className="absolute z-[5] overflow-hidden rounded-md border-2 border-marine bg-white px-1.5 py-0.5 text-xs break-words hover:bg-givre"
                   style={{
                     top: top + 2,
                     height: Math.max(18, height - 4),
@@ -112,7 +112,6 @@ export default function WeekGrid({ days }: { days: Date[] }) {
                   aria-label={label}
                 >
                   <span className="font-semibold">{e.title}</span>
-                  {height >= 70 && e.location && <span className="block text-doux">{e.location}</span>}
                 </Link>
               );
             })}
@@ -126,8 +125,8 @@ export default function WeekGrid({ days }: { days: Date[] }) {
                   onClick={() => setSelected(s.id === selected ? null : s.id)}
                   aria-pressed={s.id === selected}
                   className={`absolute inset-x-1 z-10 flex cursor-pointer flex-col items-start overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-xs ${
-                    s.status === "done" ? "border-rose bg-white text-doux line-through" : "border-brique bg-peche"
-                  } ${s.id === selected ? "ring-2 ring-action" : ""}`}
+                    s.status === "done" ? "border-ligne bg-white text-ardoise line-through" : "border-turquoise bg-menthe"
+                  } ${s.id === selected ? "ring-2 ring-marine" : ""}`}
                   style={box(hourOf(new Date(s.starts_at)), endHour(s.starts_at, s.ends_at))}
                 >
                   <span className="w-full truncate font-semibold">{s.assignment?.title}</span>
@@ -135,7 +134,7 @@ export default function WeekGrid({ days }: { days: Date[] }) {
               ))}
 
             {sameDay(day, now) && hourOf(now) >= min && hourOf(now) <= max && (
-              <div className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-terre" style={{ top: (hourOf(now) - min) * PX_PER_HOUR }} />
+              <div className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-turquoise" style={{ top: (hourOf(now) - min) * PX_PER_HOUR }} />
             )}
           </div>
         ))}
