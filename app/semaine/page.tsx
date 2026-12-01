@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import DatePicker from "@/components/DatePicker";
 import DayList from "@/components/DayList";
 import PageHeader from "@/components/PageHeader";
 import WeekGrid from "@/components/WeekGrid";
@@ -22,7 +23,13 @@ export default function WeekPage() {
     <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Semaine"
-        subtitle={`${shortDayFmt.format(days[0])} au ${shortDayFmt.format(days[6])}`}
+        subtitle={
+          <DatePicker
+            label={`${shortDayFmt.format(days[0])} au ${shortDayFmt.format(days[6])}`}
+            value={selected}
+            onSelect={(day) => setSelected(startOfDay(day))}
+          />
+        }
         action={
           <div className="flex items-center gap-1">
             <button type="button" className="btn btn-soft !w-11 !px-0" onClick={() => setSelected(addDays(selected, -7))} aria-label="Semaine précédente">

@@ -45,6 +45,25 @@ export const AssignmentSchema = z.object({
   /** L'échéance n'est connue qu'au mois près (deadline = fin du mois). */
   month_only: z.boolean().optional(),
   status: AssignmentStatusSchema,
+  /** Évaluation à réviser (quiz proposé). */
+  exam: z.boolean().optional(),
+  /** Dernier résultat de quiz. */
+  quiz: z.object({ score: z.number(), total: z.number(), at: z.string() }).optional(),
+  /** Documents rattachés (liens). */
+  files: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        url: z.string(),
+        /** Étape concernée ; absent = toute la tâche. */
+        step: z.string().optional(),
+        added_at: z.string(),
+      }),
+    )
+    .optional(),
+  /** Dossier de travail (Google Drive). */
+  folder: z.object({ id: z.string(), url: z.string() }).optional(),
   /** Estimation brute de l'IA (heures). */
   ai_hours: z.number().positive().max(200),
   /** Correction manuelle de l'étudiant (prioritaire sur ai_hours si non null). */
@@ -59,6 +78,7 @@ export const AssignmentSchema = z.object({
   created_at: IsoDateTime,
 });
 export type Assignment = z.infer<typeof AssignmentSchema>;
+export type TaskDocLink = NonNullable<Assignment["files"]>[number];
 
 /* ------------------------------------------------------------------ */
 /*  Task (Sous-tâche)                                                  */
@@ -156,6 +176,7 @@ export type AIResponse = z.infer<typeof AIResponseSchema>;
 export const CreateAssignmentInputSchema = z.object({
   title: z.string().trim().min(2).max(200),
   deadline: IsoDateTime.nullable(),
+  exam: z.boolean().optional(),
   course: z.string().trim().max(100).optional().nullable(),
   description: z.string().trim().max(DESCRIPTION_MAX).optional().nullable(),
   /** Créneaux libres ponctuels en plus des règles (trous entre deux cours). */

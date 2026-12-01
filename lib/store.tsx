@@ -12,17 +12,18 @@ import type { ManualEvent } from "./events";
 import { manualTask } from "./tasks";
 import { busyExceptions, doneHoursByAssignment, extraFreeIntervals, rescaleOpenTasks, setTaskDone } from "./planner";
 import { UNDATED_HORIZON_DAYS } from "./scheduler";
-import { autoReplan, EMPTY_STATE, postpone, restoreState, type AppState } from "./state";
+import { autoReplan, changeSteps, EMPTY_STATE, postpone, restoreState, type AppState } from "./state";
 import { deleteRemote, syncOnce } from "./sync/client";
 import { deriveKeys, generateCode, parseCode } from "./sync/crypto";
 import { canonical, stamp, toSnapshot } from "./sync/merge";
-import type { AvailabilityRule, CreateAssignmentResponse } from "./types";
+import type { Assignment, AvailabilityRule, CreateAssignmentResponse, TaskDocLink } from "./types";
 
 const STORAGE_KEY = "mmi-planner:v1";
 const SYNC_CODE_KEY = "agenda:sync-code";
 
 export interface TaskInput {
   title: string;
+  exam?: boolean;
   /** ISO 8601 (UTC), ou null : sans date. */
   deadline: string | null;
   course: string | null;
@@ -32,6 +33,7 @@ export interface TaskInput {
 /** Précisions sur l'échéance. */
 export interface DueOptions {
   month_only?: boolean;
+  exam?: boolean;
 }
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -294,7 +296,7 @@ function useStoreValue() {
       /** @param hours durée choisie ; null pour la faire estimer. */
       async addTask({ month_only, ...values }: TaskInput & DueOptions, hours: number | null): Promise<string> {
         const data = hours === null ? await estimate(values) : manualTask(values, hours, newId(), new Date());
-        const assignment = { ...data.assignment, month_only };
+        const assignment = { ...data.assignment, month_only, exam: values.exam };
         update((s) => ({ ...s, assignments: [...s.assignments, assignment], tasks: [...s.tasks, ...data.tasks] }));
         return assignment.id;
       },
@@ -323,6 +325,7 @@ function useStoreValue() {
           deadline: a.deadline,
           course: a.course,
           description: a.description ?? null,
+          exam: a.exam,
         });
         update((s) => {
           const old = new Set(s.tasks.filter((t) => t.assignment_id === id).map((t) => t.id));
@@ -343,6 +346,51 @@ function useStoreValue() {
           assignments: s.assignments.map((a) => (a.id === id ? { ...a, user_hours: hours } : a)),
           tasks: rescaleOpenTasks(s.tasks, id, hours),
         }));
+      },
+      editStep(stepId: string, patch: { title?: string; hours?: number }) {
+        update((s) => {
+          const step = s.tasks.find((t) => t.id === stepId);
+          if (!step) return s;
+          return changeSteps(s, step.assignment_id, (list) => list.map((t) => (t.id === stepId ? { ...t, ...patch } : t)));
+        });
+      },
+      addStep(id: string) {
+        const stepId = newId();
+        update((s) =>
+          changeSteps(s, id, (list) => [
+            ...list,
+            { id: stepId, assignment_id: id, position: list.length + 1, title: "Nouvelle étape", hours: 0.5, status: "todo" },
+          ]),
+        );
+      },
+      removeStep(stepId: string) {
+        update((s) => {
+          const step = s.tasks.find((t) => t.id === stepId);
+          return step ? changeSteps(s, step.assignment_id, (list) => list.filter((t) => t.id !== stepId)) : s;
+        });
+      },
+      addFiles(id: string, files: TaskDocLink[]) {
+        update((s) => ({
+          ...s,
+          assignments: s.assignments.map((a) => (a.id === id ? { ...a, files: [...(a.files ?? []), ...files] } : a)),
+        }));
+      },
+      removeFile(id: string, fileId: string) {
+        update((s) => ({
+          ...s,
+          assignments: s.assignments.map((a) =>
+            a.id === id ? { ...a, files: (a.files ?? []).filter((f) => f.id !== fileId) } : a,
+          ),
+        }));
+      },
+      saveQuizScore(id: string, score: number, total: number) {
+        const quiz = { score, total, at: new Date().toISOString() };
+        update((s) => ({ ...s, assignments: s.assignments.map((a) => (a.id === id ? { ...a, quiz } : a)) }));
+      },
+      setFolder(id: string, folder: NonNullable<Assignment["folder"]>) {
+        const current = ref.current.assignments.find((a) => a.id === id)?.folder;
+        if (current?.id === folder.id) return;
+        update((s) => ({ ...s, assignments: s.assignments.map((a) => (a.id === id ? { ...a, folder } : a)) }));
       },
       toggleStep(stepId: string) {
         update((s) => {

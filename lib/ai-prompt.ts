@@ -6,6 +6,8 @@ export const SYSTEM_PROMPT = `Tu es un assistant de planification pour des étud
 
 Si des détails sont fournis, ils priment sur le titre : base-toi sur ce qui est exigé (livrables, quantité, durée, travail en groupe, soutenance…) pour dimensionner les heures et nommer les étapes, et augmente la confiance. Sinon, reste prudent et baisse la confiance.
 
+Si "type" vaut "évaluation", il s'agit d'un contrôle à réviser : les étapes sont des étapes de révision (relire, mémoriser, s'entraîner), et une liste de vocabulaire demande en général 1 à 3 heures.
+
 Règles :
 - estimated_hours : nombre d'heures réalistes (multiple de 0.5, entre 0.5 et 80). Tâche courte ou exercice ≈ 0.5-3h, livrable ≈ 3-8h, projet / SAÉ ≈ 10-40h. Ne surestime pas les petites tâches.
 - complexity : "low", "medium" ou "high".
@@ -23,11 +25,13 @@ export function buildUserPrompt(input: {
   deadline: string | null;
   course?: string | null;
   description?: string | null;
+  exam?: boolean;
   now: Date;
 }) {
   const days = input.deadline ? Math.max(0, (Date.parse(input.deadline) - input.now.getTime()) / 86_400_000) : null;
   return JSON.stringify({
     title: input.title,
+    type: input.exam ? "évaluation" : "devoir",
     course: input.course || null,
     description: input.description?.trim() || null,
     deadline: input.deadline,
@@ -39,7 +43,12 @@ export function buildUserPrompt(input: {
  * Heuristique de secours (pas de clé API, quota Groq dépassé, JSON invalide 2 fois).
  * Volontairement simple : l'estimation se corrige en 1 clic.
  */
-export function heuristicEstimate(title: string, description?: string | null): AIResponse {
+export function heuristicEstimate(title: string, description?: string | null, exam?: boolean): AIResponse {
+  if (exam) {
+    return build(3, "medium", 4, "Révision d'une évaluation.", [
+      ["Relire le contenu", 1], ["Mémoriser", 1], ["Se tester", 1],
+    ]);
+  }
   const t = `${title} ${description ?? ""}`.toLowerCase();
   const has = (...words: string[]) => words.some((w) => t.includes(w));
 

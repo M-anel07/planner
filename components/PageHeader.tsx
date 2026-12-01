@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 
 interface Props {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   /** Lien de retour (pages de détail). */
   back?: { href: string; label: string };
   action?: ReactNode;
@@ -22,7 +22,7 @@ export default function PageHeader({ title, subtitle, back, action }: Props) {
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-[28px] leading-tight font-bold break-words first-letter:uppercase">{title}</h1>
-          {subtitle && <p className="mt-1 text-ardoise first-letter:uppercase">{subtitle}</p>}
+          {subtitle && <div className="mt-1 text-ardoise first-letter:uppercase">{subtitle}</div>}
         </div>
         {action}
       </div>

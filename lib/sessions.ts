@@ -11,6 +11,8 @@ export interface Session {
   blockIds: string[];
   assignment: Assignment | undefined;
   taskTitles: string[];
+  /** Étapes travaillées pendant la session. */
+  stepIds: string[];
   starts_at: string;
   ends_at: string;
   status: TimeBlockStatus;
@@ -33,6 +35,7 @@ export function groupSessions(blocks: TimeBlock[], tasks: Task[], assignments: A
       prev.blockIds.push(b.id);
       prev.ends_at = b.ends_at;
       if (!prev.taskTitles.includes(title)) prev.taskTitles.push(title);
+      if (!prev.stepIds.includes(b.task_id)) prev.stepIds.push(b.task_id);
       continue;
     }
     const s: Session = {
@@ -40,6 +43,7 @@ export function groupSessions(blocks: TimeBlock[], tasks: Task[], assignments: A
       blockIds: [b.id],
       assignment: task ? assignmentById.get(task.assignment_id) : undefined,
       taskTitles: [title],
+      stepIds: [b.task_id],
       starts_at: b.starts_at,
       ends_at: b.ends_at,
       status: b.status,

@@ -43,13 +43,21 @@ export function readDeadline(v: DeadlineValue): { deadline: string | null; month
   return { deadline: date.toISOString(), month_only: false };
 }
 
-export default function DeadlineField({ value, onChange }: { value: DeadlineValue; onChange: (v: DeadlineValue) => void }) {
+export default function DeadlineField({
+  value,
+  onChange,
+  legend = "À rendre",
+}: {
+  value: DeadlineValue;
+  onChange: (v: DeadlineValue) => void;
+  legend?: string;
+}) {
   const set = (patch: Partial<DeadlineValue>) => onChange({ ...value, ...patch });
 
   return (
     <div className="space-y-2">
       <Choices
-        legend="À rendre"
+        legend={legend}
         value={value.mode}
         onChange={(mode) => set({ mode })}
         options={[
@@ -59,7 +67,7 @@ export default function DeadlineField({ value, onChange }: { value: DeadlineValu
         ]}
       />
       {value.mode === "date" && (
-        <input type="date" className="field" aria-label="Date de rendu" value={value.date} onChange={(e) => set({ date: e.target.value })} />
+        <input type="date" className="field" aria-label={legend} value={value.date} onChange={(e) => set({ date: e.target.value })} />
       )}
       {value.mode === "month" && (
         <select className="field" aria-label="Mois de rendu" value={value.month} onChange={(e) => set({ month: e.target.value })}>

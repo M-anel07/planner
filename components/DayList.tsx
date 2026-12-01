@@ -4,6 +4,7 @@ import Link from "next/link";
 import { groupSessions, type Session } from "@/lib/sessions";
 import { useStore } from "@/lib/store";
 import { eventHref, sameDay, timeFmt } from "@/lib/ui";
+import SessionDocs from "./SessionDocs";
 
 /** Une journée en liste chronologique : rendez-vous et sessions de travail. */
 export default function DayList({ day }: { day: Date }) {
@@ -56,6 +57,12 @@ function SessionItem({ session: s }: { session: Session }) {
       </Link>
       <p className="text-sm break-words text-ardoise">{s.taskTitles.join(", ")}</p>
       <SessionActions session={s} />
+      {s.assignment?.exam && (
+        <Link href={`/taches/${s.assignment.id}/quiz`} className="btn btn-outline mt-2">
+          Me tester
+        </Link>
+      )}
+      {!done && <SessionDocs session={s} />}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import type { CalendarSource } from "./calendars";
 import { allEvents, type ManualEvent } from "./events";
 import { DEFAULT_GAP_SETTINGS, type GapSettings } from "./gaps";
 import { replan, type PlannerState } from "./planner";
-import { DESCRIPTION_MAX, type AvailabilityRule, type CourseEvent, type TimeBlock } from "./types";
+import { DESCRIPTION_MAX, type AvailabilityRule, type CourseEvent, type Task, type TimeBlock } from "./types";
 
 /** Abonnement « sessions dans le calendrier du téléphone ». */
 export interface CalendarFeed {
@@ -108,6 +108,26 @@ export function autoReplan(state: AppState, now: Date): AppState {
   const courses = allEvents(state.calendars, state.events, now);
   const out = replan({ ...state, courses, blocks: lock(state.blocks, true) }, now);
   return { ...state, courses, assignments: out.assignments, blocks: lock(out.blocks, false) };
+}
+
+/** Ajoute, modifie ou retire des étapes d'une tâche ; sa durée devient leur somme. */
+export function changeSteps(state: AppState, assignmentId: string, change: (steps: Task[]) => Task[]): AppState {
+  const own = state.tasks.filter((t) => t.assignment_id === assignmentId).sort((a, b) => a.position - b.position);
+  const next = change(own).map((t, i) => ({ ...t, position: i + 1 }));
+  if (next.length === 0) return state;
+  const before = new Map(own.map((t) => [t.id, t]));
+  // Une étape retirée ou raccourcie ne garde pas ses sessions encore prévues.
+  const stale = new Set(own.filter((t) => next.find((n) => n.id === t.id)?.hours !== t.hours).map((t) => t.id));
+  const removed = new Set([...before.keys()].filter((id) => !next.some((n) => n.id === id)));
+  const total = next.reduce((sum, t) => sum + t.hours, 0);
+  return {
+    ...state,
+    tasks: [...state.tasks.filter((t) => t.assignment_id !== assignmentId), ...next],
+    blocks: state.blocks.filter(
+      (b) => !removed.has(b.task_id) && !(stale.has(b.task_id) && b.status === "planned"),
+    ),
+    assignments: state.assignments.map((a) => (a.id === assignmentId ? { ...a, user_hours: total } : a)),
+  };
 }
 
 /** « Reporter » : le créneau devient indisponible, le travail sera replacé ailleurs. */

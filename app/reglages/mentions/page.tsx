@@ -21,9 +21,10 @@ const SECTIONS: { title: string; paragraphs: string[] }[] = [
   {
     title: "Données envoyées au serveur",
     paragraphs: [
-      "Estimation du temps : le titre, la matière, l'échéance et la consigne d'une tâche sont transmis au service d'intelligence artificielle Groq (États-Unis). N'y mets pas d'informations sensibles.",
+      "Estimation du temps et quiz : le titre, la matière, l'échéance et la consigne ou le contenu à réviser d'une tâche sont transmis au service d'intelligence artificielle Groq (États-Unis). N'y mets pas d'informations sensibles.",
       "Agendas et PDF : le serveur lit tes liens d'agenda et tes PDF pour les transmettre à ton appareil, sans les enregistrer.",
       "Synchronisation (facultative) : les données sont chiffrées sur ton appareil avant l'envoi et stockées chez Upstash. Le serveur ne peut pas les lire. Elles sont effacées après un an sans modification.",
+      "Google Drive (facultatif) : les fichiers vont directement de ton navigateur à ton compte Google. Le site n'accède qu'aux fichiers et dossiers qu'il a créés ; seuls leurs liens sont enregistrés avec tes tâches.",
       "Calendrier du téléphone (facultatif) : les titres des sessions et des échéances sont enregistrés en clair, lisibles par toute personne ayant le lien d'abonnement, et effacés après 180 jours sans mise à jour.",
       "Protection du service : l'adresse IP sert à limiter le nombre de demandes, pendant une heure au plus.",
     ],

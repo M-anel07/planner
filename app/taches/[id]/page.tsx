@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmButton from "@/components/ConfirmButton";
+import { AddDocument, DocRow, FolderLink } from "@/components/Documents";
 import PageHeader from "@/components/PageHeader";
+import Steps from "@/components/Steps";
 import DeadlineField, { initialDeadline, readDeadline } from "@/components/DeadlineField";
 import PdfImport from "@/components/PdfImport";
 import { useStore, type DueOptions } from "@/lib/store";
@@ -57,19 +60,29 @@ export default function TaskPage() {
         </p>
       )}
 
-      <section className="mb-8">
-        <h2 className="mb-2 font-semibold">Étapes</h2>
-        <ul className="border-t border-brume">
-          {steps.map((s) => (
-            <li key={s.id} className="border-b border-brume">
-              <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
-                <input type="checkbox" checked={s.status === "done"} disabled={finished} onChange={() => store.toggleStep(s.id)} />
-                <span className={`min-w-0 flex-1 break-words ${s.status === "done" ? "text-ardoise line-through" : ""}`}>{s.title}</span>
-                <span className="shrink-0 text-sm text-ardoise tabular-nums">{formatHours(s.hours)}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
+      <Link href={`/taches/${id}/quiz`} className={`btn mb-6 w-full ${task.exam ? "btn-primary" : "btn-outline"}`}>
+        Me tester avec un quiz
+        {task.quiz && ` (dernier : ${task.quiz.score}/${task.quiz.total})`}
+      </Link>
+
+      <Steps task={task} steps={steps} />
+
+      <section className="mb-8 space-y-3">
+        <h2 className="font-semibold">Dossier de travail</h2>
+        <FolderLink task={task} />
+        {(task.files ?? []).length > 0 && (
+          <ul className="space-y-1">
+            {(task.files ?? []).map((f) => (
+              <DocRow
+                key={f.id}
+                doc={f}
+                note={steps.find((x) => x.id === f.step)?.title}
+                onRemove={() => store.removeFile(id, f.id)}
+              />
+            ))}
+          </ul>
+        )}
+        <AddDocument task={task} />
       </section>
 
       {next && !finished && (
@@ -133,7 +146,7 @@ export default function TaskPage() {
           </div>
           <div>
             <label className="block">
-              <span className="label">Consigne</span>
+              <span className="label">{task.exam ? "À réviser" : "Consigne"}</span>
               <textarea
                 key={task.description}
                 className="field"
@@ -163,7 +176,7 @@ export default function TaskPage() {
       <div className="mt-4">
         <ConfirmButton
           label="Supprimer la tâche"
-          question={`Supprimer « ${task.title} » ?`}
+          question={`Supprimer « ${task.title} » ? Les fichiers déposés restent dans ton Drive.`}
           onConfirm={() => {
             router.replace("/taches");
             store.remove(id);

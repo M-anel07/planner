@@ -7,8 +7,8 @@ import { inLanes } from "@/lib/lanes";
 import { extraFreeIntervals } from "@/lib/planner";
 import { groupSessions } from "@/lib/sessions";
 import { useStore } from "@/lib/store";
-import { eventHref, longDayFmt, sameDay, timeFmt, useNow } from "@/lib/ui";
-import { SessionActions } from "./DayList";
+import { eventHref, sameDay, timeFmt, useNow } from "@/lib/ui";
+import SessionDialog from "./SessionDialog";
 
 const PX_PER_HOUR = 48;
 
@@ -45,21 +45,7 @@ export default function WeekGrid({ days }: { days: Date[] }) {
 
   return (
     <>
-      {current && (
-        <div className="sticky top-0 z-30 mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-brume px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{current.assignment?.title}</p>
-            <p className="truncate text-sm text-ardoise">
-              {longDayFmt.format(new Date(current.starts_at))}, {timeFmt.format(new Date(current.starts_at))} à{" "}
-              {timeFmt.format(new Date(current.ends_at))} · {current.taskTitles.join(", ")}
-            </p>
-          </div>
-          <SessionActions session={current} onAct={() => setSelected(null)} />
-          <Link href={`/taches/${current.assignment?.id}`} className="btn btn-link">
-            Voir la tâche
-          </Link>
-        </div>
-      )}
+      {current && <SessionDialog key={current.id} session={current} onClose={() => setSelected(null)} />}
 
       <div className="grid grid-cols-[3rem_repeat(7,minmax(0,1fr))]">
         <div />

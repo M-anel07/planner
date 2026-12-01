@@ -59,10 +59,10 @@ export async function POST(req: Request) {
     if ((await rateLimit(req, "ai", 30, 3600)) || (await overLimit("ai-day", AI_DAILY_LIMIT, 86_400))) {
       throw new Error("quota atteint");
     }
-    ai = await estimateWithGroq(input.title, input.deadline, input.course ?? null, input.description ?? null, now);
+    ai = await estimateWithGroq(input.title, input.deadline, input.course ?? null, input.description ?? null, now, input.exam);
   } catch (err) {
     console.warn("[assignments] Estimation IA indisponible, repli heuristique :", (err as Error).message);
-    ai = heuristicEstimate(input.title, input.description);
+    ai = heuristicEstimate(input.title, input.description, input.exam);
     source = "fallback";
   }
 
@@ -135,12 +135,13 @@ async function estimateWithGroq(
   course: string | null,
   description: string | null,
   now: Date,
+  exam?: boolean,
 ): Promise<AIResponse> {
   if (!groq) throw new Error("GROQ_API_KEY absente");
 
   const messages: Groq.Chat.ChatCompletionMessageParam[] = [
     { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: buildUserPrompt({ title, deadline, course, description, now }) },
+    { role: "user", content: buildUserPrompt({ title, deadline, course, description, now, exam }) },
   ];
 
   for (let attempt = 1; attempt <= 2; attempt++) {

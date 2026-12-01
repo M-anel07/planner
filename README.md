@@ -17,10 +17,12 @@ Sans clé Groq, une estimation locale simple prend le relais.
 
 | Page | Contenu |
 |---|---|
+| Quiz | Depuis une tâche : questions à partir d'une liste de vocabulaire (sans IA) ou d'un cours (IA) |
 | Aujourd'hui | Cours, rendez-vous et sessions du jour (« Fait » / « Reporter ») |
 | Semaine | Calendrier (un jour à la fois sur téléphone) |
 | Tâches | Liste et ajout (bouton +) : date, mois ou sans date ; étapes, consigne (texte ou PDF) |
 | Semaine → + | Ajouter un événement (une fois ou chaque semaine) |
+| Dossiers | Dossiers et documents de travail, rangés par matière |
 | Réglages | Horaires de travail, agendas (noms raccourcis ou choisis, retrait), synchronisation, mentions légales |
 
 ## Mettre en ligne (Vercel)
@@ -30,6 +32,17 @@ Sans clé Groq, une estimation locale simple prend le relais.
 3. Variables d'environnement : `GROQ_API_KEY`, celles d'Upstash, et au besoin `AI_DAILY_LIMIT` (voir `.env.example`).
 
 Sur iPhone : ouvrir le site dans Safari, Partager, « Sur l'écran d'accueil », puis saisir le code de synchronisation **dans l'app installée** (son stockage est séparé de celui de Safari).
+
+## Google Drive (facultatif)
+
+Sans réglage, on peut coller des liens (Drive, Figma…). Pour déposer des fichiers et créer des dossiers :
+
+1. [console.cloud.google.com](https://console.cloud.google.com) : créer un projet, activer **Google Drive API**.
+2. « Google Auth Platform » : renseigner l'écran de consentement (type externe), ajouter la portée `.../auth/drive.file`, puis publier l'application (ou ajouter les comptes de test).
+3. « Clients » : créer un identifiant **Application Web** ; origines JavaScript autorisées : `http://localhost:3000` et l'adresse du site en ligne.
+4. Mettre l'identifiant dans `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (`.env.local` et Vercel), puis relancer ou redéployer.
+
+Rangement créé dans Drive : `Mon Agenda / Matière / Devoir`. L'app n'a accès qu'à ce qu'elle a créé.
 
 ## Synchronisation
 

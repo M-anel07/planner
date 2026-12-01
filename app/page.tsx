@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import DatePicker from "@/components/DatePicker";
 import DayList from "@/components/DayList";
 import PageHeader from "@/components/PageHeader";
 import { useStore } from "@/lib/store";
-import { addDays, longDayFmt, useNow } from "@/lib/ui";
+import { addDays, longDayFmt, startOfDay, useNow } from "@/lib/ui";
 
 /** Titre selon l'écart avec aujourd'hui. */
 const titleFor = (offset: number, day: Date) =>
@@ -24,7 +25,15 @@ export default function TodayPage() {
     <div className="mx-auto max-w-2xl">
       <PageHeader
         title={titleFor(offset, day)}
-        subtitle={longDayFmt.format(day)}
+        subtitle={
+          <DatePicker
+            label={longDayFmt.format(day)}
+            value={day}
+            onSelect={(picked) =>
+              setOffset(Math.round((startOfDay(picked).getTime() - startOfDay(now).getTime()) / 86_400_000))
+            }
+          />
+        }
         action={
           <div className="flex gap-1">
             <button type="button" className="btn btn-soft !w-11 !px-0" onClick={() => setOffset(offset - 1)} aria-label="Jour précédent">

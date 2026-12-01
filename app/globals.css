@@ -35,6 +35,9 @@ body {
   .btn-soft {
     @apply bg-brume text-nuit hover:bg-menthe;
   }
+  .btn-outline {
+    @apply border-2 border-marine bg-white text-marine hover:bg-menthe;
+  }
   .btn-link {
     @apply px-2 text-ardoise underline underline-offset-4 hover:text-nuit;
   }
