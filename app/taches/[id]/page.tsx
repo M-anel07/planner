@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmButton from "@/components/ConfirmButton";
-import { AddDocument, DocRow, FolderLink } from "@/components/Documents";
+import { AddDocument, DocRow, FolderLink, OpenFolder } from "@/components/Documents";
 import PageHeader from "@/components/PageHeader";
 import Steps from "@/components/Steps";
 import DeadlineField, { initialDeadline, readDeadline } from "@/components/DeadlineField";
@@ -69,6 +69,7 @@ export default function TaskPage() {
 
       <section className="mb-8 space-y-3">
         <h2 className="font-semibold">Dossier de travail</h2>
+        <OpenFolder task={task} />
         <FolderLink task={task} />
         {(task.files ?? []).length > 0 && (
           <ul className="space-y-1">
@@ -194,7 +195,7 @@ function DueEditor({ task, onSave }: { task: Assignment; onSave: (due: DueOption
 
   return (
     <div className="space-y-3">
-      <DeadlineField value={value} onChange={setValue} />
+      <DeadlineField value={value} onChange={setValue} withTime={task.oral} />
       {error && (
         <p role="alert" className="text-marine">
           {error}
@@ -204,7 +205,7 @@ function DueEditor({ task, onSave }: { task: Assignment; onSave: (due: DueOption
         type="button"
         className="btn btn-soft"
         onClick={() => {
-          const due = readDeadline(value);
+          const due = readDeadline(value, task.oral);
           if (typeof due === "string") return setError(due);
           setError(null);
           onSave(due);

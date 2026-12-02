@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* Palette */
   --color-turquoise: #5fc2ba;
@@ -14,6 +14,10 @@
   --color-brume: #edf1f5;
   --color-givre: #f6f8fa;
   --color-ligne: #c9d3dd;
+
+  /* Jalons (rendus, oraux, évaluations) : hors palette pour ressortir au premier coup d'œil */
+  --color-rappel: #e08a1e;
+  --color-rappel-fond: #fff0d6;
 }
 
 :root {
@@ -23,6 +27,13 @@
 body {
   @apply bg-white font-sans text-nuit antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  /* Icônes plus fines (un état « actif » se règle avec [stroke-width:2]). */
+  .lucide {
+    stroke-width: 1.5;
+  }
 }
 
 @layer components {

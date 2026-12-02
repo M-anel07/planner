@@ -47,6 +47,8 @@ export const AssignmentSchema = z.object({
   status: AssignmentStatusSchema,
   /** Évaluation à réviser (quiz proposé). */
   exam: z.boolean().optional(),
+  /** Oral : l'échéance est un passage à l'oral. */
+  oral: z.boolean().optional(),
   /** Dernier résultat de quiz. */
   quiz: z.object({ score: z.number(), total: z.number(), at: z.string() }).optional(),
   /** Documents rattachés (liens). */
@@ -58,6 +60,8 @@ export const AssignmentSchema = z.object({
         url: z.string(),
         /** Étape concernée ; absent = toute la tâche. */
         step: z.string().optional(),
+        /** Fichier gardé sur l'appareil (aucune adresse). */
+        local: z.boolean().optional(),
         added_at: z.string(),
       }),
     )
@@ -177,6 +181,7 @@ export const CreateAssignmentInputSchema = z.object({
   title: z.string().trim().min(2).max(200),
   deadline: IsoDateTime.nullable(),
   exam: z.boolean().optional(),
+  oral: z.boolean().optional(),
   course: z.string().trim().max(100).optional().nullable(),
   description: z.string().trim().max(DESCRIPTION_MAX).optional().nullable(),
   /** Créneaux libres ponctuels en plus des règles (trous entre deux cours). */

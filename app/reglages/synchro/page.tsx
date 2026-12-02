@@ -14,8 +14,8 @@ export default function SyncPage() {
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState(false);
-  /* QR code affiché dès que la synchro est active, sauf si on le masque. */
-  const [qrShown, setQrShown] = useState(true);
+  /* QR code masqué par défaut : un bouton le révèle. */
+  const [qrShown, setQrShown] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     if (!syncCode) return setQr(null);

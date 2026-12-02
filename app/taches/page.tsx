@@ -67,7 +67,7 @@ export default function TasksPage() {
                   <span className="block font-semibold break-words">{a.title}</span>
                   <span className="mt-0.5 flex flex-wrap justify-between gap-x-3 text-sm text-ardoise">
                     <span className={due.late && !showDone ? "font-semibold text-marine" : ""}>
-                      {[a.exam ? "Évaluation" : null, a.course, showDone ? null : due.label].filter(Boolean).join(" · ")}
+                      {[a.exam ? "Évaluation" : a.oral ? "Oral" : null, a.course, showDone ? null : due.label].filter(Boolean).join(" · ")}
                     </span>
                     {!showDone && <span>{a.feasible ? `reste ${formatHours(total - done)}` : "manque de temps"}</span>}
                   </span>

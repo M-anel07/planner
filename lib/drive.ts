@@ -49,6 +49,11 @@ export function preloadGoogle(): void {
 
 let cached: { token: string; until: number } | null = null;
 
+/** Connexion encore valide, sans rien demander. */
+export function peekToken(): string | null {
+  return cached && cached.until > Date.now() ? cached.token : null;
+}
+
 /** À appeler directement dans un clic, avant tout autre `await`. */
 export function requestToken(): Promise<string> {
   if (cached && cached.until > Date.now()) return Promise.resolve(cached.token);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Info } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 
 const TABS = [
@@ -18,7 +19,14 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const isOn = (href: string) => path === href || (href !== "/reglages" && path.startsWith(`${href}/`));
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Réglages" />
+      <PageHeader
+        title="Réglages"
+        action={
+          <Link href="/apropos" className="btn btn-soft !w-11 !px-0 lg:hidden" aria-label="À propos de l'application" title="À propos">
+            <Info className="h-5 w-5" />
+          </Link>
+        }
+      />
       <nav className="mb-6 grid grid-cols-4 border-b border-brume" aria-label="Rubriques">
         {TABS.map((t) => (
           <Link

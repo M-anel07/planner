@@ -6,6 +6,7 @@ export const SYSTEM_PROMPT = `Tu es un assistant de planification pour des étud
 
 Si des détails sont fournis, ils priment sur le titre : base-toi sur ce qui est exigé (livrables, quantité, durée, travail en groupe, soutenance…) pour dimensionner les heures et nommer les étapes, et augmente la confiance. Sinon, reste prudent et baisse la confiance.
 
+Si "type" vaut "oral", il s'agit d'un passage à l'oral : les étapes préparent l'exposé (plan, supports, répétitions).
 Si "type" vaut "évaluation", il s'agit d'un contrôle à réviser : les étapes sont des étapes de révision (relire, mémoriser, s'entraîner), et une liste de vocabulaire demande en général 1 à 3 heures.
 
 Règles :
@@ -26,12 +27,13 @@ export function buildUserPrompt(input: {
   course?: string | null;
   description?: string | null;
   exam?: boolean;
+  oral?: boolean;
   now: Date;
 }) {
   const days = input.deadline ? Math.max(0, (Date.parse(input.deadline) - input.now.getTime()) / 86_400_000) : null;
   return JSON.stringify({
     title: input.title,
-    type: input.exam ? "évaluation" : "devoir",
+    type: input.exam ? "évaluation" : input.oral ? "oral" : "devoir",
     course: input.course || null,
     description: input.description?.trim() || null,
     deadline: input.deadline,
@@ -43,7 +45,12 @@ export function buildUserPrompt(input: {
  * Heuristique de secours (pas de clé API, quota Groq dépassé, JSON invalide 2 fois).
  * Volontairement simple : l'estimation se corrige en 1 clic.
  */
-export function heuristicEstimate(title: string, description?: string | null, exam?: boolean): AIResponse {
+export function heuristicEstimate(title: string, description?: string | null, exam?: boolean, oral?: boolean): AIResponse {
+  if (oral) {
+    return build(4, "medium", 4, "Préparation d'un oral.", [
+      ["Plan et contenu", 1.5], ["Support de présentation", 1.5], ["Répétition", 1],
+    ]);
+  }
   if (exam) {
     return build(3, "medium", 4, "Révision d'une évaluation.", [
       ["Relire le contenu", 1], ["Mémoriser", 1], ["Se tester", 1],

@@ -12,6 +12,8 @@ export interface DeadlineValue {
   date: string;
   /** « AAAA-MM » */
   month: string;
+  /** « HH:MM », pour un oral. */
+  time: string;
 }
 
 const monthKey = (d: Date) => dayString(d).slice(0, 7);
@@ -31,14 +33,15 @@ export function initialDeadline(task?: Assignment): DeadlineValue {
     mode: !task ? "date" : !current ? "none" : task.month_only ? "month" : "date",
     date: dayString(current ?? addDays(now, 7)),
     month: monthKey(current ?? new Date(now.getFullYear(), now.getMonth() + 1, 1)),
+    time: current && task?.oral ? `${String(current.getHours()).padStart(2, "0")}:${String(current.getMinutes()).padStart(2, "0")}` : "09:00",
   };
 }
 
 /** Valeur saisie → champs de la tâche, ou message d'erreur. Une date vaut jusqu'à 23 h 59. */
-export function readDeadline(v: DeadlineValue): { deadline: string | null; month_only: boolean } | string {
+export function readDeadline(v: DeadlineValue, withTime = false): { deadline: string | null; month_only: boolean } | string {
   if (v.mode === "none") return { deadline: null, month_only: false };
   if (v.mode === "month") return { deadline: endOfMonth(v.month), month_only: true };
-  const date = new Date(`${v.date}T23:59:00`);
+  const date = new Date(`${v.date}T${withTime && v.time ? v.time : "23:59"}:00`);
   if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return "Choisis une date à venir.";
   return { deadline: date.toISOString(), month_only: false };
 }
@@ -47,10 +50,13 @@ export default function DeadlineField({
   value,
   onChange,
   legend = "À rendre",
+  withTime = false,
 }: {
   value: DeadlineValue;
   onChange: (v: DeadlineValue) => void;
   legend?: string;
+  /** Propose aussi l'heure (oral). */
+  withTime?: boolean;
 }) {
   const set = (patch: Partial<DeadlineValue>) => onChange({ ...value, ...patch });
 
@@ -67,7 +73,12 @@ export default function DeadlineField({
         ]}
       />
       {value.mode === "date" && (
-        <input type="date" className="field" aria-label={legend} value={value.date} onChange={(e) => set({ date: e.target.value })} />
+        <div className="flex gap-2">
+          <input type="date" className="field" aria-label={legend} value={value.date} onChange={(e) => set({ date: e.target.value })} />
+          {withTime && (
+            <input type="time" className="field !w-36 shrink-0" aria-label="Heure" value={value.time} onChange={(e) => set({ time: e.target.value })} />
+          )}
+        </div>
       )}
       {value.mode === "month" && (
         <select className="field" aria-label="Mois de rendu" value={value.month} onChange={(e) => set({ month: e.target.value })}>

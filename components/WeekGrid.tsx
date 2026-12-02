@@ -8,6 +8,8 @@ import { extraFreeIntervals } from "@/lib/planner";
 import { groupSessions } from "@/lib/sessions";
 import { useStore } from "@/lib/store";
 import { eventHref, sameDay, timeFmt, useNow } from "@/lib/ui";
+import { milestonesOn } from "@/lib/milestones";
+import MilestoneChip from "./MilestoneChip";
 import SessionDialog from "./SessionDialog";
 
 const PX_PER_HOUR = 48;
@@ -56,6 +58,19 @@ export default function WeekGrid({ days }: { days: Date[] }) {
             </span>
           </div>
         ))}
+
+        {days.some((d) => milestonesOn(state.assignments, d).length > 0) && (
+          <>
+            <div />
+            {days.map((d) => (
+              <div key={d.getTime()} className="space-y-1 border-l border-brume px-1 py-1">
+                {milestonesOn(state.assignments, d).map((m) => (
+                  <MilestoneChip key={m.id} milestone={m} compact />
+                ))}
+              </div>
+            ))}
+          </>
+        )}
 
         <div className="relative" style={{ height: hours.length * PX_PER_HOUR }}>
           {hours.slice(1).map((h) => (

@@ -17,6 +17,7 @@ Sans clé Groq, une estimation locale simple prend le relais.
 
 | Page | Contenu |
 |---|---|
+| À propos | Présentation de l'application (icône « i » au-dessus des réglages) |
 | Quiz | Depuis une tâche : questions à partir d'une liste de vocabulaire (sans IA) ou d'un cours (IA) |
 | Aujourd'hui | Cours, rendez-vous et sessions du jour (« Fait » / « Reporter ») |
 | Semaine | Calendrier (un jour à la fois sur téléphone) |

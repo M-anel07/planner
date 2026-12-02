@@ -43,3 +43,6 @@ next-env.d.ts
 
 # flux calendrier (stockage local de dev)
 /.data/
+
+#perso
+.ameliorations.md

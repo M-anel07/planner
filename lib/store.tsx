@@ -9,6 +9,7 @@ import { normalizeRules } from "./availability";
 import { buildExportEvents } from "./calendar-export";
 import { CALENDAR_STALE_MS, fetchCalendar, upsertCalendar, type CalendarSource } from "./calendars";
 import type { ManualEvent } from "./events";
+import { removeLocalFiles } from "./files";
 import { manualTask } from "./tasks";
 import { busyExceptions, doneHoursByAssignment, extraFreeIntervals, rescaleOpenTasks, setTaskDone } from "./planner";
 import { UNDATED_HORIZON_DAYS } from "./scheduler";
@@ -24,6 +25,7 @@ const SYNC_CODE_KEY = "agenda:sync-code";
 export interface TaskInput {
   title: string;
   exam?: boolean;
+  oral?: boolean;
   /** ISO 8601 (UTC), ou null : sans date. */
   deadline: string | null;
   course: string | null;
@@ -34,6 +36,7 @@ export interface TaskInput {
 export interface DueOptions {
   month_only?: boolean;
   exam?: boolean;
+  oral?: boolean;
 }
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -296,7 +299,7 @@ function useStoreValue() {
       /** @param hours durée choisie ; null pour la faire estimer. */
       async addTask({ month_only, ...values }: TaskInput & DueOptions, hours: number | null): Promise<string> {
         const data = hours === null ? await estimate(values) : manualTask(values, hours, newId(), new Date());
-        const assignment = { ...data.assignment, month_only, exam: values.exam };
+        const assignment = { ...data.assignment, month_only, exam: values.exam, oral: values.oral };
         update((s) => ({ ...s, assignments: [...s.assignments, assignment], tasks: [...s.tasks, ...data.tasks] }));
         return assignment.id;
       },
@@ -326,6 +329,7 @@ function useStoreValue() {
           course: a.course,
           description: a.description ?? null,
           exam: a.exam,
+          oral: a.oral,
         });
         update((s) => {
           const old = new Set(s.tasks.filter((t) => t.assignment_id === id).map((t) => t.id));
@@ -376,6 +380,9 @@ function useStoreValue() {
         }));
       },
       removeFile(id: string, fileId: string) {
+        if (ref.current.assignments.find((a) => a.id === id)?.files?.some((f) => f.id === fileId && f.local)) {
+          removeLocalFiles([fileId]).catch(() => undefined);
+        }
         update((s) => ({
           ...s,
           assignments: s.assignments.map((a) =>
@@ -386,6 +393,15 @@ function useStoreValue() {
       saveQuizScore(id: string, score: number, total: number) {
         const quiz = { score, total, at: new Date().toISOString() };
         update((s) => ({ ...s, assignments: s.assignments.map((a) => (a.id === id ? { ...a, quiz } : a)) }));
+      },
+      /** Vide le dossier d'une tâche : ses fichiers locaux sont effacés, ceux de Drive restent chez Google. */
+      deleteFolder(id: string) {
+        const local = (ref.current.assignments.find((a) => a.id === id)?.files ?? []).filter((f) => f.local).map((f) => f.id);
+        removeLocalFiles(local).catch(() => undefined);
+        update((s) => ({
+          ...s,
+          assignments: s.assignments.map((a) => (a.id === id ? { ...a, files: [], folder: undefined } : a)),
+        }));
       },
       setFolder(id: string, folder: NonNullable<Assignment["folder"]>) {
         const current = ref.current.assignments.find((a) => a.id === id)?.folder;

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { groupSessions, type Session } from "@/lib/sessions";
 import { useStore } from "@/lib/store";
 import { eventHref, sameDay, timeFmt } from "@/lib/ui";
+import { Check } from "lucide-react";
+import { milestonesOn } from "@/lib/milestones";
+import MilestoneChip from "./MilestoneChip";
 import SessionDocs from "./SessionDocs";
 
 /** Une journée en liste chronologique : rendez-vous et sessions de travail. */
@@ -21,9 +24,31 @@ export default function DayList({ day }: { day: Date }) {
     ...sessions.map((session) => ({ starts_at: session.starts_at, ends_at: session.ends_at, event: undefined, session })),
   ].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 
-  if (items.length === 0) return <p className="border-t border-brume py-10 text-center text-ardoise">Rien de prévu.</p>;
+  const milestones = milestonesOn(state.assignments, day);
+  const finished = sessions.length > 0 && sessions.every((s) => s.status === "done");
+  const today = sameDay(day, new Date());
+
+  if (items.length === 0 && milestones.length === 0) {
+    return <p className="border-t border-brume py-10 text-center text-ardoise">Rien de prévu.</p>;
+  }
 
   return (
+    <>
+      {milestones.length > 0 && (
+        <ul className="mb-4 space-y-2" aria-label="Rendus et oraux">
+          {milestones.map((m) => (
+            <li key={m.id}>
+              <MilestoneChip milestone={m} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {finished && (
+        <p role="status" className="mb-4 flex items-center gap-3 rounded-lg bg-menthe px-4 py-3 font-semibold">
+          <Check className="h-5 w-5 shrink-0" aria-hidden />
+          {today ? "Tout est terminé pour aujourd'hui. Bien joué !" : "Tout est terminé ce jour-là."}
+        </p>
+      )}
     <ol className="border-t border-brume">
       {items.map(({ starts_at, ends_at, event, session }) => (
         <li key={event?.id ?? session!.id} className="flex gap-4 border-b border-brume py-4">
@@ -45,6 +70,7 @@ export default function DayList({ day }: { day: Date }) {
         </li>
       ))}
     </ol>
+    </>
   );
 }
 

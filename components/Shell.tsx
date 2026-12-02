@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarDays, FolderOpen, ListChecks, PanelLeftClose, PanelLeftOpen, Scale, Settings, Sun } from "lucide-react";
+import { CalendarDays, FolderOpen, Info, ListChecks, PanelLeftClose, PanelLeftOpen, Scale, Settings, Sun } from "lucide-react";
 import { useStore } from "@/lib/store";
 
 const PAGES = [
-  { href: "/", label: "Aujourd'hui", icon: Sun },
+  { href: "/", label: "Planning", icon: Sun },
   { href: "/semaine", label: "Semaine", icon: CalendarDays },
   { href: "/taches", label: "Tâches", icon: ListChecks },
   { href: "/dossiers", label: "Dossiers", icon: FolderOpen },
 ];
+const ABOUT = { href: "/apropos", label: "À propos", icon: Info };
 const SETTINGS = { href: "/reglages", label: "Réglages", icon: Settings };
 const LEGAL = { href: "/reglages/mentions", label: "Mentions légales", icon: Scale };
 const COLLAPSED_KEY = "agenda:sidebar-collapsed";
@@ -71,6 +72,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             {PAGES.map((p) => sideLink(p))}
           </nav>
           <nav className="mt-auto flex flex-col gap-1 border-t border-white/20 pt-3" aria-label="Réglages et informations">
+            {sideLink(ABOUT)}
             {sideLink(SETTINGS)}
             {sideLink(LEGAL, true)}
           </nav>
@@ -102,7 +104,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               }`}
             >
               <span className={`rounded-full px-3 py-0.5 ${on ? "bg-menthe" : ""}`}>
-                <Icon className="h-6 w-6" strokeWidth={on ? 2.2 : 1.7} aria-hidden />
+                <Icon className={`h-6 w-6 ${on ? "[stroke-width:2]" : ""}`} aria-hidden />
               </span>
               {label}
             </Link>
