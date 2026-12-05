@@ -15,7 +15,7 @@ const SECTIONS: { title: string; paragraphs: string[] }[] = [
   {
     title: "Données sur ton appareil",
     paragraphs: [
-      "Tes tâches, événements et réglages sont enregistrés dans le navigateur. Le site n'a ni compte, ni publicité, ni mesure d'audience, ni cookie de suivi.",
+      "Tes tâches, événements et réglages sont enregistrés dans le navigateur. Le site n'a ni compte, ni publicité. Une mesure d'audience (Google Analytics) n'est activée qu'avec ton accord, voir Cookies.",
     ],
   },
   {
@@ -33,7 +33,8 @@ const SECTIONS: { title: string; paragraphs: string[] }[] = [
   {
     title: "Cookies",
     paragraphs: [
-      "Ce site ne dépose aucun cookie et n'utilise aucun traceur publicitaire ou de mesure d'audience. Ses données sont dans le stockage local du navigateur, nécessaire à son fonctionnement. Si tu te connectes à Google Drive, Google peut utiliser ses propres cookies dans sa fenêtre de connexion.",
+      "Ce site n'utilise aucun traceur publicitaire. Ses données sont dans le stockage local du navigateur, nécessaire à son fonctionnement. Si tu te connectes à Google Drive, Google peut utiliser ses propres cookies dans sa fenêtre de connexion.",
+      "Mesure d'audience (facultative) : si tu cliques sur Accepter dans le bandeau, Google Analytics (Google LLC, États-Unis) dépose des cookies et collecte des données de navigation (pages vues, appareil, localisation approximative, adresse IP) pour produire des statistiques. Si tu refuses, rien n'est chargé ni déposé. Ton choix est mémorisé dans le stockage local du navigateur ; efface les données du site pour être consulté de nouveau.",
     ],
   },
   {
