@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import Analytics from "@/components/Analytics";
 import Shell from "@/components/Shell";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr" className={jakarta.variable}>
       <body>
+        <Analytics />
         <StoreProvider>
           <Shell>{children}</Shell>
         </StoreProvider>
